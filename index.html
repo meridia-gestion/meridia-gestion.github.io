@@ -1389,6 +1389,8 @@ const isStarted=p=>p.statut==="signe"&&!!p.demarre;
 const startMonth=p=>ym(p.dateDebut||p.dateSignature||p.maj||"");
 const nbC=L=>L.reduce((t,p)=>t+(multiC(p)?p.contrats.length:1),0);
 const startedList=m=>P.filter(p=>isStarted(p)&&!p.annule&&startMonth(p)===m);
+// La commission tombe le mois qui suit le démarrage (démarrage en janvier → payé en février)
+const payMonth=p=>shiftMonth(startMonth(p),1);const paidList=m=>P.filter(p=>isStarted(p)&&!p.annule&&payMonth(p)===m);
 const pendingStart=()=>P.filter(p=>p.statut==="signe"&&!p.demarre&&!p.annule).sort((a,b)=>String(a.dateDebut||"9999").localeCompare(String(b.dateDebut||"9999")));
 const unitMap=L=>{const o={};L.forEach(p=>{if(p.statut!=="signe")return;const m=unitMonth(p);if(m)o[m]=(o[m]||0)+(Number(p.unites)||0)});return o};
 function deriveTeam(){if(MODE==="member")return deriveMember();const linked=new Set();
@@ -1525,16 +1527,16 @@ function paintFoot(){const nm=MODE==="member"?(ME?.nom||""):"Damien Paulot";$("s
 const info=t=>`<span class="info" tabindex="0" role="img" aria-label="${esc(t)}" data-tip="${esc(t)}">i</span>`;
 // ---------- argent ----------
 function cashWidget(){const st=myStatut(),pend=pendingStart(),now=month;
-  const done=sumPay(startedList(now)),pe=sumPay(pend),late=pend.filter(p=>p.dateDebut&&p.dateDebut<today());
-  const ms=[];for(let i=5;i>=0;i--)ms.push(shiftMonth(now,-i));const vals=ms.map(m=>sumPay(startedList(m)).e),mx=Math.max(1,...vals);
+  const done=sumPay(paidList(now)),pe=sumPay(pend),late=pend.filter(p=>p.dateDebut&&p.dateDebut<today());
+  const ms=[];for(let i=5;i>=0;i--)ms.push(shiftMonth(now,-i));const vals=ms.map(m=>sumPay(paidList(m)).e),mx=Math.max(1,...vals);
   const miss=done.miss+pe.miss;const pay=p=>{const v=payOf(p);return v===null?"barème ?":eurN(v)};
-  const bars=`<div class="cbars">${ms.map((m,i)=>`<div class="cb" role="button" tabindex="0" data-cashm="${m}" aria-label="Contrats démarrés en ${esc(monthName(m))}" title="Voir les contrats démarrés en ${esc(monthName(m))}"><span class="cbv">${vals[i]?fmt(vals[i]):""}</span><i class="${vals[i]?"":"z"}" style="height:${Math.max(vals[i]?6:2,vals[i]/mx*48)}px;${m===now?"background:var(--c-sign)":""}"></i><span>${monthShort(m)}</span></div>`).join("")}</div>`;
+  const bars=`<div class="cbars">${ms.map((m,i)=>`<div class="cb" role="button" tabindex="0" data-cashm="${m}" aria-label="Commissions de ${esc(monthName(m))}" title="Voir les commissions de ${esc(monthName(m))}"><span class="cbv">${vals[i]?fmt(vals[i]):""}</span><i class="${vals[i]?"":"z"}" style="height:${Math.max(vals[i]?6:2,vals[i]/mx*48)}px;${m===now?"background:var(--c-sign)":""}"></i><span>${monthShort(m)}</span></div>`).join("")}</div>`;
   return `<div class="w cash" style="margin-top:16px"><div class="w-h"><div><h3>Mon argent</h3><div class="sub">${esc(st)} : ${esc(barTxt(st))} ${info("Les unités se gagnent à la signature du contrat. L'argent, lui, arrive quand le contrat démarre.")}</div></div><button class="link" type="button" data-go="cli">Mes clients</button></div>
   <div class="w-b cash-b"><div class="cash-k">
-    <button type="button" class="cash-btn" data-cashm="${now}" aria-label="Voir les contrats démarrés en ${esc(monthName(now))}"><span class="l">Démarré · ${esc(monthName(now))}</span><span class="v ok">${eurN(done.e)}</span><span class="s">${nbC(startedList(now))} contrat${nbC(startedList(now))>1?"s":""} · <u>voir le détail</u></span></button>
+    <button type="button" class="cash-btn" data-cashm="${now}" aria-label="Voir les commissions de ${esc(monthName(now))}"><span class="l">Commission · ${esc(monthName(now))}</span><span class="v ok">${eurN(done.e)}</span><span class="s">${nbC(paidList(now))} contrat${nbC(paidList(now))>1?"s":""} démarré${nbC(paidList(now))>1?"s":""} en ${esc(monthName(shiftMonth(now,-1)).split(" ")[0])} · <u>voir le détail</u></span></button>
     <button type="button" class="cash-btn" data-cashp aria-label="Voir les contrats en attente de démarrage"><span class="l">En attente de démarrage</span><span class="v">${eurN(pe.e)}</span><span class="s">${nbC(pend)} contrat${nbC(pend)>1?"s":""}${late.length?` · <b class="ko">${late.length} en retard</b>`:""} · <u>voir le détail</u></span></button>
     ${miss?`<div class="cash-c"><span class="s ko">${miss} contrat${miss>1?"s":""} sans barème : renseigne-le dans Objectifs.</span></div>`:""}
-    <div class="cash-c"><span class="l">Démarré par mois (€)</span>${bars}</div></div>
+    <div class="cash-c"><span class="l">Commission par mois (€)</span>${bars}</div></div>
   <div class="cash-l"><div class="lbl">À démarrer</div>${pend.length?`<div class="items">${pend.slice(0,6).map(p=>{const d=p.dateDebut,n=d?daysFrom(d):null;const w=!d?`<span class="when">date à fixer</span>`:n<0?`<span class="when late">prévu ${dmy(d)}</span>`:`<span class="when ${n===0?"today":""}">${n===0?"aujourd'hui":dmy(d)}</span>`;
     return `<div class="it" data-open="${esc(p.id)}"><span class="t">${esc(p.nom)}<small>${fmt(p.unites)} u · ${pay(p)} · ${esc(remSt(p))}</small></span>${w}${canWrite?`<button class="btn ghost sm" type="button" data-start="${esc(p.id)}">Démarré</button>`:""}</div>`}).join("")}</div>${pend.length>6?`<button class="link" type="button" data-cashp>+ ${pend.length-6} autres</button>`:""}`:`<div class="none">Aucun contrat en attente de démarrage.</div>`}</div></div></div>`}
 $("sheet").addEventListener("click",e=>{const r=e.target.closest(".cash-row[data-open]");if(r){e.preventDefault();openContact(P.find(p=>p.id===r.dataset.open))}});
@@ -1552,13 +1554,13 @@ function openLB(){const LBS=aslOn(month)&&hasDown();const L=(LBS?sdown(MYKEY).ma
    `<button type="button" class="btn" data-close>Fermer</button>`,{kind:"lb"});[...$("sheet").elements].forEach(el=>el.disabled=false)}
 $("sheet").addEventListener("click",e=>{const a=e.target.closest("[data-lbsp]"),b=e.target.closest("[data-lbteam]");if(a){e.preventDefault();openSP(a.dataset.lbsp)}else if(b){e.preventDefault();openTeam(T.find(t=>t.id===b.dataset.lbteam))}});
 // Détail des contrats derrière les montants de « Mon argent »
-function openCash(kind,m){const L=kind==="m"?startedList(m).slice().sort((a,b)=>String(a.dateDebut||"").localeCompare(String(b.dateDebut||""))):pendingStart();const tot=sumPay(L);
+function openCash(kind,m){const L=kind==="m"?paidList(m).slice().sort((a,b)=>String(a.dateDebut||"").localeCompare(String(b.dateDebut||""))):pendingStart();const tot=sumPay(L);
   const pay=p=>{const v=payOf(p);return v===null?"barème ?":eurN(v)};
-  const when=p=>kind==="m"?`Démarré le ${dmy(p.dateDebut||p.dateSignature)}`:!p.dateDebut?"Date de démarrage à fixer":p.dateDebut<today()?`<b class="ko">Prévu le ${dmy(p.dateDebut)}, en retard</b>`:`Prévu le ${dmy(p.dateDebut)}`;
+  const when=p=>kind==="m"?`Démarré le ${dmy(p.dateDebut||p.dateSignature)}`:!p.dateDebut?"Date de démarrage à fixer":p.dateDebut<today()?`<b class="ko">Prévu le ${dmy(p.dateDebut)}, en retard</b>`:`Prévu le ${dmy(p.dateDebut)} · commission en ${monthName(shiftMonth(ym(p.dateDebut),1)).split(" ")[0]}`;
   const nb=L.reduce((t,p)=>t+(multiC(p)?p.contrats.length:1),0),u=L.reduce((t,p)=>t+(Number(p.unites)||0),0);
-  openSheet(kind==="m"?`Démarré · ${monthName(m)}`:"En attente de démarrage",`<div class="cash-sum"><div><span class="l">${kind==="m"?"Démarré":"À venir"}</span><b>${eurN(tot.e)}</b></div><div><span class="l">Contrats</span><b>${nb}</b></div><div><span class="l">Unités</span><b>${fmt(trunc3(u))}</b></div></div>
+  openSheet(kind==="m"?`Commission · ${monthName(m)}`:"En attente de démarrage",`<div class="cash-sum"><div><span class="l">${kind==="m"?"Commission":"À venir"}</span><b>${eurN(tot.e)}</b></div><div><span class="l">Contrats</span><b>${nb}</b></div><div><span class="l">Unités</span><b>${fmt(trunc3(u))}</b></div></div>
    ${tot.miss?`<p class="note" style="margin:0">${tot.miss} contrat${tot.miss>1?"s":""} sans barème : le montant n'est pas compté. Renseigne-le dans Objectifs.</p>`:""}
-   ${L.length?`<div class="ctl">${L.map(p=>`<button type="button" class="ctr cash-row" data-open="${esc(p.id)}"><div class="ctn"><b>${esc(p.nom)}</b><small>${[prodTxt(p)?esc(prodTxt(p)):"",when(p),esc(remSt(p))].filter(Boolean).join(" · ")}</small></div><span class="u">${fmt(p.unites)} u</span><span class="u eur">${pay(p)}</span></button>`).join("")}</div>`:`<p class="simn">${kind==="m"?`Aucun contrat démarré en ${esc(monthName(m))}.`:"Aucun contrat en attente de démarrage."}</p>`}`,
+   ${L.length?`<div class="ctl">${L.map(p=>`<button type="button" class="ctr cash-row" data-open="${esc(p.id)}"><div class="ctn"><b>${esc(p.nom)}</b><small>${[prodTxt(p)?esc(prodTxt(p)):"",when(p),esc(remSt(p))].filter(Boolean).join(" · ")}</small></div><span class="u">${fmt(p.unites)} u</span><span class="u eur">${pay(p)}</span></button>`).join("")}</div>`:`<p class="simn">${kind==="m"?`Aucune commission en ${esc(monthName(m))} : aucun contrat démarré en ${esc(monthName(shiftMonth(m,-1)))}.`:"Aucun contrat en attente de démarrage."}</p>`}`,
    `<button type="button" class="btn" data-close>Fermer</button>`,{kind:"cash"});[...$("sheet").elements].forEach(el=>el.disabled=false)}
 async function markStarted(p){if(!p)return;const prev={demarre:p.demarre??null,dateDebut:p.dateDebut??null};const d=p.dateDebut&&p.dateDebut<=today()?p.dateDebut:today();
   try{await db.doc(PROS+"/"+p.id).update({demarre:true,dateDebut:d,maj:today()});toast(`${p.nom} : contrat démarré`,async()=>{try{await db.doc(PROS+"/"+p.id).update(prev)}catch(e){fail(e)}})}catch(e){fail(e)}}
@@ -1820,8 +1822,8 @@ function renderObj(){
         <small style="color:var(--muted);font-size:12px">Laisse vide un statut dont tu ne connais pas encore le barème. Tes collabs voient leur propre estimation.</small>`:""}
         <button class="btn" type="submit" ${canWrite?"":"disabled"}>Enregistrer</button>
       </form></div></div>
-    <div class="w tbl" style="grid-column:span 12"><table class="hist"><thead><tr><th>Mois</th><th>Moi</th><th>Équipe</th><th>Total</th><th>Objectif</th><th>Atteint</th><th>Démarré (€)</th></tr></thead><tbody>
-    ${[...data].reverse().map(d=>{const tot=d.me+(CFG.inclureEquipe?d.tm:0),p=d.obj?Math.round(tot/d.obj*100):0;return `<tr><td>${esc(monthName(d.m))}</td><td>${fmt(d.me)}</td><td>${fmt(d.tm)}</td><td><b>${fmt(tot)}</b></td><td>${fmt(d.obj)}</td><td class="${p>=100?"ok":"ko"}">${p} %</td><td>${eurN(sumPay(startedList(d.m)).e)}</td></tr>`}).join("")}</tbody></table></div>
+    <div class="w tbl" style="grid-column:span 12"><table class="hist"><thead><tr><th>Mois</th><th>Moi</th><th>Équipe</th><th>Total</th><th>Objectif</th><th>Atteint</th><th>Commission (€)</th></tr></thead><tbody>
+    ${[...data].reverse().map(d=>{const tot=d.me+(CFG.inclureEquipe?d.tm:0),p=d.obj?Math.round(tot/d.obj*100):0;return `<tr><td>${esc(monthName(d.m))}</td><td>${fmt(d.me)}</td><td>${fmt(d.tm)}</td><td><b>${fmt(tot)}</b></td><td>${fmt(d.obj)}</td><td class="${p>=100?"ok":"ko"}">${p} %</td><td>${eurN(sumPay(paidList(d.m)).e)}</td></tr>`}).join("")}</tbody></table></div>
   </div>`;
   $("cfgForm").addEventListener("submit",async e=>{e.preventDefault();
     const objs={...(CFG.objectifs||{})};const mv=$("cMonth").value.trim();if(mv==="")delete objs[month];else objs[month]=Math.max(0,Number(mv)||0);
