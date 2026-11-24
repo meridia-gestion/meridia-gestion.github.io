@@ -1967,9 +1967,12 @@ function openTeam(t){
   {kind:"team",id:raw?.id||null,path:raw?TCOL+"/"+raw.id:null,statut:t?.statut||"JFA1",row:raw,member:mm,saisie});
   paintSteps();if(!t)setTimeout(()=>$("tNom").focus(),80);
 }
+// Nouvelle recrue : crée aussi sa fiche dans l'organigramme (sous moi) → elle apparaît tout de suite dans Accès pour recevoir ses accès
+async function ensureStruct(nom,statut){if(!db||!window.WEB||!MYKEY||!nom)return null;const ex=matchS(nom);if(ex)return ex.id;const id=skey(nom);if(!id||STRUCTALL.some(p=>p.id===id))return id;
+  try{await db.doc("structure/"+id).set({nom:String(nom).trim(),statut:statut||"JFA1",manager:MYKEY,role:"membre",verif:false,depuis:ym(today())});return id}catch(e){return null}}
 async function recruit(){const r=sheetCtx.row;if(!r)return;
   if(T.some(t=>norm(t.nom)===norm(r.nom))){showErr(`${r.nom} est déjà dans ton équipe.`);return}
-  try{await db.collection(TCOL).add({nom:r.nom,statut:"JFA1",dateEntree:today(),tel:r.tel||"",recommandation:r.recommandation||"",note:"",objectif:null,unites:{},contactId:r.id});
+  try{const sk=await ensureStruct(r.nom,"JFA1");await db.collection(TCOL).add({nom:r.nom,statut:"JFA1",dateEntree:today(),tel:r.tel||"",recommandation:r.recommandation||"",note:"",objectif:null,unites:{},contactId:r.id,...(sk?{key:sk}:{})});
     closeSheet();toast(`${r.nom} rejoint ton équipe en JFA1`)}catch(err){showErr(msg(err))}}
 $("sheet").addEventListener("submit",async e=>{e.preventDefault();if(!db||!canWrite)return;const c=sheetCtx;if(["ann","res","lb","cash"].includes(c.kind))return;if(c.kind==="resedit"){$("sheet").querySelector("[data-ressave]")?.click();return}if(c.kind==="sp"){try{await saveSP(c)}catch(err){showErr(msg(err))}return}
   try{
@@ -1997,7 +2000,7 @@ $("sheet").addEventListener("submit",async e=>{e.preventDefault();if(!db||!canWr
       if(c.member){d.uid=c.member.id;d.saisie=c.saisie}
       const pf=$("tPhoto")?.files?.[0];if(pf&&ASSETS){if(pf.size>8*1024*1024){showErr("Photo trop lourde (8 Mo max).");return}const up=await ASSETS.upload(pf,pf.type?{type:pf.type}:undefined);d.photo={id:up.id};if(c.row?.photo?.id)ASSETS.delete(c.row.photo.id).catch(()=>{})}else if($("tUid")?.value)d.uid=$("tUid").value;
       let path=c.path,base=c.row;const lk=$("tLink")?.value;if(lk){base=TRAW.find(r=>r.id===lk);path=TCOL+"/"+lk;d.unites=base.unites||{}}
-      if(path){const {id:_omit,...rest}=base;await db.doc(path).set({...rest,...d})}else await db.collection(TCOL).add(d);
+      if(path){const {id:_omit,...rest}=base;await db.doc(path).set({...rest,...d})}else{const sk=await ensureStruct(d.nom,d.statut);if(sk)d.key=sk;await db.collection(TCOL).add(d)}
       if(d.uid)db.doc("membres/"+d.uid).update({statut:d.statut}).catch(()=>{});
       closeSheet();toast(c.id||c.member?"Recrue enregistrée":`${nom} ajouté(e) à l'équipe`);
     }
