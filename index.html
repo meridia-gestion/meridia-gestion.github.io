@@ -1586,7 +1586,7 @@ function renderDash(){
     {l:"Mes unités",v:fmt(me),u:1,d:delta(me,myUnits(pm)),s:spark(six.map(myUnits),"var(--blue)"),go:"cli"},
     MODE==="member"&&!hasDown()?{l:"À relancer",v:dueRelances().length,d:'<span class="delta eq">aujourd\'hui</span>',s:"",f:"relance",novs:1}:{l:"Unités équipe",v:fmt(teamOnly(month)),u:1,d:delta(teamOnly(month),teamOnly(pm)),s:spark(six.map(teamOnly),"var(--blue)"),go:"team"},
     ...(hasDown()||(MODE==="manager"&&T.length)?[{l:"Unités totales",v:fmt(me+teamOnly(month)),u:1,d:`<span class="delta eq">moi + équipe</span>`,s:spark(six.map(m=>myUnits(m)+teamOnly(m)),"var(--blue)"),go:"obj",novs:1}]:[]),
-    (()=>{const hm=histMonths(month),hasT=hasDown()||(MODE==="manager"&&T.length),mine=hm.reduce((t,m)=>t+myUnits(m),0),tot=hm.reduce((t,m)=>t+myUnits(m)+(hasT?teamOnly(m):0),0);return {l:"Total historique",v:fmt(trunc3(tot)),u:1,d:`<span class="delta eq">${hasT?`dont ${fmt(trunc3(mine))} perso · `:""}${hm.length} mois</span>`,s:"",go:"obj",novs:1}})(),
+    (()=>{const hm=histMonths(month),mine=hm.reduce((t,m)=>t+myUnits(m),0);return {l:"Total historique",v:fmt(trunc3(mine)),u:1,d:`<span class="delta eq">perso · ${hm.length} mois</span>`,s:"",go:"obj",novs:1}})(),
     {l:"Contrats signés",v:ctCount(month),d:delta(ctCount(month),ctCount(pm)),s:spark(six.map(ctCount),"var(--blue)"),go:"cli"},
     {l:"RDV",v:rdvCount(month),d:delta(rdvCount(month),rdvCount(pm)),s:spark(six.map(rdvCount),"var(--blue)"),f:"rdv_cale"},
   ];
