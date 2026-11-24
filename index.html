@@ -164,7 +164,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brand);out
 
 /* widgets */
 .grid{display:grid;gap:16px}
-.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.k5{grid-template-columns:repeat(5,minmax(0,1fr))}.k6{grid-template-columns:repeat(6,minmax(0,1fr))}@media (max-width:1300px){.k6{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:640px){.k6{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .c12{grid-template-columns:repeat(12,minmax(0,1fr))}
 .s8{grid-column:span 8}.s4{grid-column:span 4}.s6{grid-column:span 6}.s5{grid-column:span 5}.s7{grid-column:span 7}
 .w{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
@@ -1389,6 +1389,8 @@ const eurOf=(u,st)=>{const b=barOf(st);return b&&b.t==="u"?(Number(u)||0)*b.v:nu
 const eurTxt=(u,st)=>{const e=eurOf(u,st);return e===null?"":`≈ ${eurN(e)}`};
 const isStarted=p=>p.statut==="signe"&&!!p.demarre;
 const startMonth=p=>ym(p.dateDebut||p.dateSignature||p.maj||"");
+// Mois ayant des unités (ASL ou CRM), jusqu'au mois affiché
+const histMonths=upTo=>[...new Set([...Object.keys(ASLM||{}),...P.filter(p=>p.statut==="signe").map(unitMonth)])].filter(m=>/^\d{4}-\d{2}$/.test(m)&&m<=upTo).sort();
 const nbC=L=>L.reduce((t,p)=>t+(multiC(p)?p.contrats.length:1),0);
 const startedList=m=>P.filter(p=>isStarted(p)&&!p.annule&&startMonth(p)===m);
 // Commission : payée le mois qui suit la signature, mais jamais plus tôt que le mois qui précède le démarrage
@@ -1579,10 +1581,12 @@ function renderDash(){
     {l:"Contrats équipe",v:sAsl("n"),d:delta(sAsl("n"),SV.reduce((t,p)=>t+(Number(aslP(p.id,pm)?.n)||0),0)),s:"",go:"team"},
     {l:"Validé",v:fmt(sAsl("v")),u:1,d:'<span class="delta eq">unités</span>',s:"",go:"team",novs:1},
     {l:"En attente sur Lya",v:fmt(sAsl("a")),u:1,d:'<span class="delta eq">unités</span>',s:"",go:"team",novs:1},
+    (()=>{const hm=histMonths(month),tot=hm.reduce((t,m)=>t+teamUnits(m),0);return {l:"Total historique",v:fmt(trunc3(tot)),u:1,d:`<span class="delta eq">équipe · ${hm.length} mois</span>`,s:"",go:"team",novs:1}})(),
   ]:[
     {l:"Mes unités",v:fmt(me),u:1,d:delta(me,myUnits(pm)),s:spark(six.map(myUnits),"var(--blue)"),go:"cli"},
     MODE==="member"&&!hasDown()?{l:"À relancer",v:dueRelances().length,d:'<span class="delta eq">aujourd\'hui</span>',s:"",f:"relance",novs:1}:{l:"Unités équipe",v:fmt(teamOnly(month)),u:1,d:delta(teamOnly(month),teamOnly(pm)),s:spark(six.map(teamOnly),"var(--blue)"),go:"team"},
     ...(hasDown()||(MODE==="manager"&&T.length)?[{l:"Unités totales",v:fmt(me+teamOnly(month)),u:1,d:`<span class="delta eq">moi + équipe</span>`,s:spark(six.map(m=>myUnits(m)+teamOnly(m)),"var(--blue)"),go:"obj",novs:1}]:[]),
+    (()=>{const hm=histMonths(month),hasT=hasDown()||(MODE==="manager"&&T.length),mine=hm.reduce((t,m)=>t+myUnits(m),0),tot=hm.reduce((t,m)=>t+myUnits(m)+(hasT?teamOnly(m):0),0);return {l:"Total historique",v:fmt(trunc3(tot)),u:1,d:`<span class="delta eq">${hasT?`dont ${fmt(trunc3(mine))} perso · `:""}${hm.length} mois</span>`,s:"",go:"obj",novs:1}})(),
     {l:"Contrats signés",v:ctCount(month),d:delta(ctCount(month),ctCount(pm)),s:spark(six.map(ctCount),"var(--blue)"),go:"cli"},
     {l:"RDV",v:rdvCount(month),d:delta(rdvCount(month),rdvCount(pm)),s:spark(six.map(rdvCount),"var(--blue)"),f:"rdv_cale"},
   ];
@@ -1629,7 +1633,7 @@ function renderDash(){
     <span class="gl"><b>Objectif du mois</b><span>${paceTag||""}</span>${CFG.inclureEquipe&&teamOnly(month)?`<small>dont ${fmt(teamOnly(month))} u équipe</small>`:""}${crmExtra(month)>0?`<small>dont ${fmt(crmExtra(month))} u signées, pas encore dans l'ASL</small>`:""}</span></button></section>`;
   $("v-dash").innerHTML=`${hero}
   ${cashWidget().replace('style="margin-top:16px"','style="margin-bottom:18px"')}
-  <div class="grid ${kpis.length>4?"k5":"k4"}">${kpis.map(k=>`<button type="button" class="w kpi" ${k.go?`data-go="${k.go}"`:`data-filt="${k.f}"`}><span class="l">${k.l}</span><span class="v${k.u?" units":""}"><span${/^\d+$/.test(String(k.v))?` data-count="${k.v}"`:""}>${k.v}</span>${k.u?"<small> u</small>":""}</span><span class="f"><span class="dv">${k.d}${k.novs?"":`<small class="vs">vs ${monthShort(pm)}</small>`}</span>${k.s}</span></button>`).join("")}</div>
+  <div class="grid ${kpis.length>5?"k6":kpis.length>4?"k5":"k4"}">${kpis.map(k=>`<button type="button" class="w kpi" ${k.go?`data-go="${k.go}"`:`data-filt="${k.f}"`}><span class="l">${k.l}</span><span class="v${k.u?" units":""}"><span${/^\d+$/.test(String(k.v))?` data-count="${k.v}"`:""}>${k.v}</span>${k.u?"<small> u</small>":""}</span><span class="f"><span class="dv">${k.d}${k.novs?"":`<small class="vs">vs ${monthShort(pm)}</small>`}</span>${k.s}</span></button>`).join("")}</div>
   <div class="grid c12" style="margin-top:16px">
     <div class="w s8"><div class="w-h"><div><h3>Progression vers l'objectif</h3><div class="sub">Unités cumulées jour après jour · ${esc(monthName(month))}</div></div>${paceTag}</div>
       <div class="w-b"><div class="goal-head"><span class="sub" style="color:var(--muted);font-size:13px">${paceTxt||`${fmt(tot)} unités sur ${fmt(obj)}`}</span></div>${progressChart()}
