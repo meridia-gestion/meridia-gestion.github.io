@@ -1101,7 +1101,9 @@ const stok=n=>skey(n).split("-").filter(Boolean).sort().join(" ");
 const SP=id=>STRUCT.find(x=>x.id===id);
 // Une personne retirée reste comptée (unités, équipe) jusqu'au mois de son départ inclus, puis disparaît.
 const goneIn=(p,m=month)=>!!(p.supprime&&p.supprimeLe&&ym(p.supprimeLe)===m);
-let STRUCTM=null;function structFor(m){STRUCTM=m;STRUCT=STRUCTALL.filter(p=>!p.supprime||(p.supprimeLe&&m<=ym(p.supprimeLe)));deriveStruct()}
+const structKey=m=>m+"|"+(ASLM[m]?.maj||ASLM[m]?.importe||"")+"|"+Object.keys(ASLM[m]?.persons||{}).length;
+// Une personne partie n'apparaît plus, sauf le mois de son départ (et avant) si elle a des unités ce mois-là
+let STRUCTM=null;function structFor(m){STRUCTM=structKey(m);STRUCT=STRUCTALL.filter(p=>!p.supprime||(p.supprimeLe&&m<=ym(p.supprimeLe)&&(Number(ASLM[m]?.persons?.[p.id]?.u)||0)>0));deriveStruct()}
 const isMega=()=>MODE==="manager";
 const meS=()=>SP(MYKEY);
 const isSuper=()=>isMega()||meS()?.role==="superadmin";
@@ -1460,7 +1462,7 @@ function watchASLC(){if(!window.WEB||!db||!MYKEY||ASLCK===MYKEY)return;ASLCK=MYK
 const ETAT={v:["Validé","ok"],a:["En attente sur Lya","wait"],c:["À corriger","ko"],r:["Refusé","ko"]};
 const aslcList=()=>Object.entries(ASLC).flatMap(([m,d])=>(d.contrats||[]).map((c,i)=>({...c,ym:m,i}))).sort((a,b)=>b.ym.localeCompare(a.ym)||String(a.c).localeCompare(String(b.c),"fr"));
 const etatChip=e=>{const k=etatK(e),[l,c]=ETAT[k]||ETAT.a;return `<span class="echip ${c}">${l}</span>`};
-function render(){if(STRUCTALL.length&&STRUCTM!==month)structFor(month);paintFoot();watchASLC();watchASLX();if(sheetCtx?.kind==="sp"&&$("spCtL"))$("spCtL").innerHTML=ctList(sheetCtx.id);
+function render(){if(STRUCTALL.length&&STRUCTM!==structKey(month))structFor(month);paintFoot();watchASLC();watchASLX();if(sheetCtx?.kind==="sp"&&$("spCtL"))$("spCtL").innerHTML=ctList(sheetCtx.id);
   {const cur=ym(today()),b=$("pastBan");if(b){b.hidden=month===cur;if(month!==cur)b.innerHTML=`<span>Tu regardes <b>${esc(monthName(month))}</b>${month>cur?" (mois à venir)":""}</span><button class="btn sm" type="button" data-backnow>Revenir à ${esc(monthName(cur))}</button>`}}
   $("mLabel").textContent=monthName(month);
   const due=dueRelances().length;document.querySelectorAll("[data-cnt]").forEach(c=>{c.hidden=!due;c.textContent=due});
