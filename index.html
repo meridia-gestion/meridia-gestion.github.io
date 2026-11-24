@@ -1102,8 +1102,8 @@ const SP=id=>STRUCT.find(x=>x.id===id);
 // Une personne retirée reste comptée (unités, équipe) jusqu'au mois de son départ inclus, puis disparaît.
 const goneIn=(p,m=month)=>!!(p.supprime&&p.supprimeLe&&ym(p.supprimeLe)===m);
 const structKey=m=>m+"|"+(ASLM[m]?.maj||ASLM[m]?.importe||"")+"|"+Object.keys(ASLM[m]?.persons||{}).length;
-// Une personne partie n'apparaît plus, sauf le mois de son départ (et avant) si elle a des unités ce mois-là
-let STRUCTM=null;function structFor(m){STRUCTM=structKey(m);STRUCT=STRUCTALL.filter(p=>!p.supprime||(p.supprimeLe&&m<=ym(p.supprimeLe)&&(Number(ASLM[m]?.persons?.[p.id]?.u)||0)>0));deriveStruct()}
+// Une personne retirée disparaît de l'équipe
+let STRUCTM=null;function structFor(m){STRUCTM=structKey(m);STRUCT=STRUCTALL.filter(p=>!p.supprime);deriveStruct()}
 const isMega=()=>MODE==="manager";
 const meS=()=>SP(MYKEY);
 const isSuper=()=>isMega()||meS()?.role==="superadmin";
@@ -1182,7 +1182,7 @@ document.addEventListener("click",async e=>{
   if(e.target.closest("[data-sprest]")){const p=SP((sheetCtx?.kind==="sp"&&sheetCtx.id));if(!p)return;try{await db.doc("structure/"+p.id).update({supprime:false,supprimeLe:null});closeSheet();toast(`${p.nom} est de retour dans l'équipe`)}catch(err){showErr(msg(err))}return}
   if(e.target.closest("[data-spdel-yes]")){const p=SP((sheetCtx?.kind==="sp"&&sheetCtx.id));if(!p)return;e.target.disabled=true;
     try{for(const k of (SKIDS[p.id]||[]))await db.doc("structure/"+k.id).update({manager:p.manager||""});
-      await db.doc("structure/"+p.id).update({supprime:true,supprimeLe:today()});closeSheet();toast(`${p.nom} retiré(e) de l'équipe : ses unités de ${monthName(ym(today()))} restent comptées`)}catch(err){e.target.disabled=false;showErr(msg(err))}}
+      await db.doc("structure/"+p.id).update({supprime:true,supprimeLe:today()});closeSheet();toast(`${p.nom} retiré(e) de l'équipe`)}catch(err){e.target.disabled=false;showErr(msg(err))}}
 });
 function openSP(id){const p=id?SP(id):null,mg=id?canManage(id):isSuper();if(id&&!p)return;if(p&&ctOk(p.id)&&isSuper())watchOne(p.id);const a=p?aslP(p.id):null,dn=p?sdown(p.id):[];
   const pool=visS().filter(x=>!p||(x.id!==p.id&&!dn.some(d=>d.id===x.id))).sort((x,y)=>String(x.nom).localeCompare(String(y.nom),"fr"));
