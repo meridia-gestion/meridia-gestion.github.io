@@ -1012,6 +1012,21 @@ body.dnd .oc:not(.dragging){transition:box-shadow .12s,border-color .12s}
 .l-eye:hover,.l-eye.on{color:var(--brand,#1e3a8a)}
 .l-foot{font-size:12px;color:#94a3b8;margin:24px 0 0}
 @media (max-width:900px){.l-wrap{grid-template-columns:1fr}.l-art{display:none}.l-mlogo{display:block}}
+
+/* --- téléphone --- */
+.tabbar [data-more][aria-selected="true"]{color:var(--brand)}
+.more-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.more-i{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;text-align:center}
+.more-i svg{width:22px;height:22px;color:var(--brand)}.more-i.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 7%,var(--panel))}
+.inst{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}.inst b{color:var(--ink)}.inst small{color:var(--muted);font-size:12.5px}.inst ol{margin:4px 0 0 18px;padding:0;font-size:13px;color:var(--ink-2);line-height:1.6}.inst .btn{align-self:flex-start;margin-top:4px}
+@media (max-width:860px){
+  .k4,.k5,.k6{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .k5>.kpi:first-child,.k5>.w:first-child{grid-column:span 2}
+  .grid.c12>*{grid-column:1/-1!important}
+  .dash-al.c12{grid-template-columns:1fr}
+  .kpi .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  input,select,textarea{font-size:16px!important}
+}
 </style>
 <div class="portal" id="login" hidden></div>
 <script>
@@ -1491,11 +1506,29 @@ $("toastBtn").onclick=async()=>{const u=toastUndo;$("toast").hidden=true;if(u)aw
 // navigation
 const VV=()=>VIEWS.filter(v=>v[0]==="dash"||(v[0]==="acces"?isSuper():v[0]==="team"?(myMods().includes("team")||myMods().includes("struct")):myMods().includes(v[0])));
 function buildNav(){$("nav").innerHTML=VV().map(([k,l])=>`<button type="button" data-v="${k}">${svgI(k)}<span>${l}</span>${k==="pros"?'<span class="cnt" data-cnt hidden></span>':""}</button>`).join("");
-$("tabbar").innerHTML=VV().map(([k,,s])=>`<button type="button" data-v="${k}">${svgI(k)}<span>${s}</span>${k==="pros"?'<span class="cnt" data-cnt hidden></span>':""}</button>`).join("")}
+const TB=["dash","pros","cli","team"],vv=VV(),main=vv.filter(x=>TB.includes(x[0])),more=vv.filter(x=>!TB.includes(x[0]));
+$("tabbar").innerHTML=main.map(([k,,s])=>`<button type="button" data-v="${k}">${svgI(k)}<span>${s}</span>${k==="pros"?'<span class="cnt" data-cnt hidden></span>':""}</button>`).join("")+(more.length?`<button type="button" data-more aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Plus</span></button>`:"")}
+function openMore(){const more=VV().filter(x=>!["dash","pros","cli","team"].includes(x[0]));
+  openSheet("Menu",`<div class="more-g">${more.map(([k,l])=>`<button type="button" class="more-i${view===k?" on":""}" data-mv="${k}">${svgI(k)}<span>${esc(l)}</span></button>`).join("")}</div>
+   ${installCard()}<button type="button" class="btn ghost" style="width:100%;margin-top:14px" data-logout2>Se déconnecter</button>`,`<button class="btn ghost" type="button" data-close>Fermer</button>`,{kind:"more"})}
+// ===== Installer l'app sur le téléphone =====
+let DEFERRED=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEFERRED=e});
+const STANDALONE=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function installCard(){if(STANDALONE())return "";
+  if(DEFERRED)return `<div class="inst"><b>Installer l'app sur ce téléphone</b><small>Une icône Meridia sur ton écran d'accueil, ouverture en plein écran.</small><button type="button" class="btn" data-install>Installer</button></div>`;
+  if(IOS)return `<div class="inst"><b>Installer l'app sur ton iPhone</b><ol><li>Ouvre ce site dans <b>Safari</b></li><li>Appuie sur <b>Partager</b> (le carré avec la flèche)</li><li>Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b></li></ol></div>`;
+  return `<div class="inst"><b>Installer l'app</b><small>Dans Chrome : menu ⋮ puis <b>Installer l'application</b> (ou « Ajouter à l'écran d'accueil »).</small></div>`}
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-more],[data-mv],[data-install],[data-logout2]");if(!t)return;
+  if(t.hasAttribute("data-more")){e.stopPropagation();openMore();return}
+  if(t.dataset.mv){closeSheet(true);setView(t.dataset.mv);return}
+  if(t.hasAttribute("data-install")&&DEFERRED){DEFERRED.prompt();try{await DEFERRED.userChoice}catch(_){}DEFERRED=null;closeSheet(true);return}
+  if(t.hasAttribute("data-logout2")){await sb.auth.signOut();location.reload()}},true);
+if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 buildNav();
-[$("nav"),$("tabbar")].forEach(n=>n.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)}));
+[$("nav"),$("tabbar")].forEach(n=>n.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)setView(b.dataset.v)}));
 function setView(v){if(v==="struct")v="team";const ok=VV().some(x=>x[0]===v);if(ok)WANT=v;else v="dash";view=v;document.body.dataset.view=v;shown=PAGE;if(ok)try{localStorage.setItem("mer-view",v)}catch(e){}
-  document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
+  document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));const mb=document.querySelector("#tabbar [data-more]");if(mb)mb.setAttribute("aria-selected",!["dash","pros","cli","team"].includes(v));
   VIEWS.forEach(([k])=>$("v-"+k).hidden=k!==v);
   const t=VIEWS.find(x=>x[0]===v)[1];$("title").textContent=t;$("ptitle").textContent=t;
   $("addLbl").textContent=v==="team"?"Nouvelle recrue":v==="cli"?"Nouveau client":v==="res"?"Nouvelle fiche":"Nouveau contact";document.body.classList.toggle("resro",v==="res"&&!isSuper());
