@@ -807,7 +807,7 @@ body.dnd .oc:not(.dragging){transition:box-shadow .12s,border-color .12s}
 .gs-st{background:var(--bg);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:13px}.gs-st small{color:var(--muted)}
 .gsync .pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}.gsync .pill.ok{background:#e3f4e8;color:#1e8a4c}.gsync .pill.ko{background:#fde8e6;color:#b4332a}
 @media (max-width:560px){.gs-row{flex-direction:column}}
-.alert-asl{margin-bottom:16px;border:1px solid #f3c7c2;background:linear-gradient(180deg,#fff6f5,var(--panel))}.alert-asl.warn{border-color:#f1d9a6;background:linear-gradient(180deg,#fffaf0,var(--panel))}
+.alert-asl{margin:0}
 .alert-asl .w-h{align-items:center}.al-l{display:flex;flex-direction:column;gap:6px}
 .al-r{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel)}.al-r:hover{border-color:var(--brand)}.al-r:focus-visible{outline:2px solid var(--brand)}
 .al-r .nm{flex:1;min-width:0;display:flex;flex-direction:column}.al-r .nm b{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.al-r .nm small{font-size:12px;color:var(--muted)}.al-r .u{font-weight:700;white-space:nowrap}
@@ -1680,9 +1680,10 @@ function renderDash(){
     <div class="big"><span class="lb2"><i>${svgI("cal")}</i>RDV calés</span><span class="n" data-count="${P.filter(p=>p.statut==="rdv_cale").length}">${P.filter(p=>p.statut==="rdv_cale").length}</span></div></div></div>
     <button type="button" class="gauge" data-go="obj" aria-label="Objectif du mois : ${fmt(tot)} unités sur ${fmt(obj)}">${ring(tot,obj)}<span class="gc"><span class="gn${fmt(tot).length>=8?" s":fmt(tot).length>=6?" m":""}" data-count="${tot}">${fmt(tot)}</span><span class="gs">/ ${fmt(obj)} unités</span><b class="gp">${obj?Math.round(tot/obj*100):0} %</b></span>
     <span class="gl"><b>Objectif du mois</b><span>${paceTag||""}</span>${CFG.inclureEquipe&&teamOnly(month)?`<small>dont ${fmt(teamOnly(month))} u équipe</small>`:""}${crmExtra(month)>0?`<small>dont ${fmt(crmExtra(month))} u signées, pas encore dans l'ASL</small>`:""}</span></button></section>`;
-  $("v-dash").innerHTML=`${gsReminder()}${alertBlock()}${hero}
+  $("v-dash").innerHTML=`${hero}
   ${cashWidget().replace('style="margin-top:16px"','style="margin-bottom:18px"')}
   <div class="grid ${kpis.length>5?"k6":kpis.length>4?"k5":"k4"}">${kpis.map(k=>`<button type="button" class="w kpi" ${k.go?`data-go="${k.go}"`:`data-filt="${k.f}"`}><span class="l">${k.l}</span><span class="v${k.u?" units":""}"><span${/^\d+$/.test(String(k.v))?` data-count="${k.v}"`:""}>${k.v}</span>${k.u?"<small> u</small>":""}</span><span class="f"><span class="dv">${k.d}${k.novs?"":`<small class="vs">vs ${monthShort(pm)}</small>`}</span>${k.s}</span></button>`).join("")}</div>
+  ${(()=>{const b=[gsReminder(),alertBlock()].filter(Boolean);return b.length?`<div class="grid ${b.length>1?"c12":""} dash-al" style="margin-top:16px">${b.map(x=>b.length>1?x.replace('class="w alert-asl','class="w s6 alert-asl'):x).join("")}</div>`:""})()}
   <div class="grid c12" style="margin-top:16px">
     <div class="w s8"><div class="w-h"><div><h3>Progression vers l'objectif</h3><div class="sub">Unités cumulées jour après jour · ${esc(monthName(month))}</div></div>${paceTag}</div>
       <div class="w-b"><div class="goal-head"><span class="sub" style="color:var(--muted);font-size:13px">${paceTxt||`${fmt(tot)} unités sur ${fmt(obj)}`}</span></div>${progressChart()}
