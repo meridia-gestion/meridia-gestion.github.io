@@ -1028,6 +1028,10 @@ body.dnd .oc:not(.dragging){transition:box-shadow .12s,border-color .12s}
   input,select,textarea{font-size:16px!important}
   .topbar{background:rgba(255,255,255,.94)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line-2)}
 }
+
+.rd-img{margin:14px 0 18px}.rd-imgb{all:unset;box-sizing:border-box;display:block;width:100%;cursor:zoom-in;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);min-height:80px}
+.rd-imgb img{display:block;width:100%;height:auto}.rd-imgb .ph{display:block;padding:28px;text-align:center;color:var(--muted);font-size:13px}.rd-imgb:focus-visible{outline:2px solid var(--brand)}
+.rd-img figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
 </style>
 <div class="portal" id="login" hidden></div>
 <script>
@@ -1275,7 +1279,7 @@ function watchRes(){if(RSU||!db)return;RSU=db.collection("ressources").onSnapsho
 const rsSort=(a,b)=>rsOrd(a.cat)-rsOrd(b.cat)||(Number(a.ordre)||99)-(Number(b.ordre)||99)||String(a.titre).localeCompare(String(b.titre),"fr");
 const rsMatch=r=>{if(rsCat&&r.cat!==rsCat)return false;if(!rsQ)return true;const q=skey(rsQ);return [r.titre,r.desc,r.cat,r.texte].some(x=>skey(x).includes(q))};
 const rsInline=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
-function rsDoc(t){const out=[];let ul=null;String(t||"").split("\n").forEach(l=>{const m=l.match(/^([#\->!<])\s?(.*)$/);const k=m?m[1]:"";const v=m?m[2]:l;
+function rsDoc(t){const out=[];let ul=null;String(t||"").split("\n").forEach(l=>{const im=l.match(/^@\s*(guides\/[\w\-\/.]+)\s*(?:\|\s*(.*))?$/);if(im){if(ul){out.push(`<ul>${ul.join("")}</ul>`);ul=null}out.push(`<figure class="rd-img"><button type="button" class="rd-imgb" data-img="${esc(im[1])}" aria-label="Agrandir la capture"><span class="ph">Chargement de la capture…</span></button>${im[2]?`<figcaption>${rsInline(im[2])}</figcaption>`:""}</figure>`);return}const m=l.match(/^([#\->!<])\s?(.*)$/);const k=m?m[1]:"";const v=m?m[2]:l;
   if(k==="-"){(ul=ul||[]).push(`<li>${rsInline(v)}</li>`);return}if(ul){out.push(`<ul>${ul.join("")}</ul>`);ul=null}
   if(!l.trim())return;if(k==="#")out.push(`<h4>${rsInline(v)}</h4>`);else if(k===">")out.push(`<div class="say">${rsInline(v)}</div>`);else if(k==="<")out.push(`<div class="him">${rsInline(v)}</div>`);else if(k==="!")out.push(`<div class="cue">${rsInline(v)}</div>`);else out.push(`<p>${rsInline(l)}</p>`)});
   if(ul)out.push(`<ul>${ul.join("")}</ul>`);return out.join("")}
@@ -1298,7 +1302,11 @@ function openRes(id){const r=RS.find(x=>x.id===id);if(!r)return;if(r.type==="lie
   const sib=RS.filter(x=>x.cat===r.cat&&x.type!=="lien").sort(rsSort),i=sib.findIndex(x=>x.id===id),prev=sib[i-1],next=sib[i+1],lu=rsLu().has(id);
   openSheet(r.cat||"Ressource",`<div class="rd-head" style="${rsCol(r.cat)}"><span class="tag">${esc(r.cat||"Divers")}</span><h2 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--ink)">${esc(r.titre||"")}</h2>${r.desc?`<p class="lead">${esc(r.desc)}</p>`:""}${r.maj?`<span class="rd-meta">Mise à jour le ${dmy(r.maj)}</span>`:""}</div><div class="rdoc">${rsDoc(r.texte)}</div>${r.type==="fichier"&&r.url?(String(r.url).startsWith("storage:")?`<div class="rs-pdf" data-sto="${esc(r.url)}" data-mime="${esc(r.fichier?.mime||"")}" data-nom="${esc(r.fichier?.nom||r.titre||"document")}"><p class="muted" style="padding:20px">Chargement du document…</p></div>`:`<div class="rs-pdf"><iframe src="${esc(r.url)}#view=FitH" title="${esc(r.titre||"Document")}" loading="lazy"></iframe></div>`):""}`,
    `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-right:auto">${isSuper()?`<button type="button" class="btn ghost sm" data-resedit="${esc(id)}">Modifier</button>`:""}${prev?`<button type="button" class="btn ghost sm" data-resgo="${esc(prev.id)}">← Précédente</button>`:""}${next?`<button type="button" class="btn ghost sm" data-resgo="${esc(next.id)}">Suivante →</button>`:""}</div>${r.type==="fichier"&&r.url&&!String(r.url).startsWith("storage:")?`<a class="btn ghost sm" href="${esc(r.url)}" target="_blank" rel="noopener">Ouvrir en grand</a><a class="btn ghost sm" href="${esc(r.url)}" download>Télécharger</a>`:""}<button type="button" class="btn sm${lu?" ghost":""}" data-reslu="${esc(id)}">${lu?"Marquer non lue":"J'ai lu"}</button>`,{kind:"res",id});
-  [...$("sheet").elements].forEach(el=>el.disabled=false);setTimeout(fillSto,0)}
+  [...$("sheet").elements].forEach(el=>el.disabled=false);setTimeout(fillSto,0);setTimeout(fillImgs,0)}
+async function fillImgs(){const els=[...document.querySelectorAll("#sheet [data-img]")];if(!els.length||!window.SB)return;
+  try{const ps=[...new Set(els.map(e=>e.dataset.img))];const {data,error}=await window.SB.storage.from("ressources").createSignedUrls(ps,7200);if(error)throw error;const U={};data.forEach(d=>{if(d.signedUrl)U[d.path]=d.signedUrl});
+    els.forEach(e=>{const u=U[e.dataset.img];if(!u){e.innerHTML='<span class="ph">Capture introuvable</span>';return}e.dataset.u=u;e.innerHTML=`<img src="${esc(u)}" alt="" loading="lazy">`})}catch(err){els.forEach(e=>e.innerHTML='<span class="ph">Impossible de charger la capture</span>')}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".rd-imgb[data-u]");if(b)window.open(b.dataset.u,"_blank","noopener")});
 async function fillSto(){const el=document.querySelector("#sheet [data-sto]");if(!el||!window.SB)return;const p=el.dataset.sto.replace(/^storage:ressources\//,""),mime=el.dataset.mime,nom=el.dataset.nom;
   try{const {data,error}=await window.SB.storage.from("ressources").createSignedUrl(p,3600);if(error)throw error;const u=data.signedUrl,dl=data.signedUrl+"&download="+encodeURIComponent(nom),isPdf=/pdf/.test(mime)||/\.pdf$/i.test(p),isImg=/^image\//.test(mime)||/\.(png|jpe?g|webp)$/i.test(p);
     el.innerHTML=(isPdf?`<iframe src="${esc(u)}#view=FitH" title="${esc(nom)}" loading="lazy"></iframe>`:isImg?`<img src="${esc(u)}" alt="${esc(nom)}" style="width:100%;height:auto;display:block;border-radius:12px">`:"")+`<p style="margin:10px 0 0"><a class="btn ghost sm" href="${esc(dl)}" target="_blank" rel="noopener">Télécharger ${esc(nom)}</a></p>`;if(!isPdf&&!isImg)el.style.height="auto"}
