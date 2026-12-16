@@ -80,12 +80,116 @@ document.addEventListener("DOMContentLoaded",boot);
 
 
 </script>
+<style id="theme-meridia-a">
+/* ===== Meridia — direction A « Marine » (déc. 2026)
+   Barre latérale bleu nuit collée au bord, Plus Jakarta Sans, surfaces blanches à filet fin,
+   angles de 6 px maximum, statuts en point de couleur, chiffres en gras. ===== */
+:root{--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif!important;--r-card:6px!important;--r-ctl:6px!important;--shadow:none!important}
+/*light*/:root:not([data-theme="dark"]){--bg:#f3f5f8!important;--canvas:#f3f5f8!important;--canvas-2:#f3f5f8!important;--panel:#ffffff!important;--ink:#0b1b33!important;--ink-2:#33435a!important;--muted:#5f6b7d!important;--faint:#7a8597!important;--line:#e3e8ef!important;--line-2:#edf0f4!important;--hover:#f3f6f9!important;--brand:#023667!important;--brand-ink:#ffffff!important;--brand-soft:#e6eef8!important;--blue:#2a62a0!important;--blue-soft:#e6eef8!important;--navy:#0b1b33!important;--accent:#7fb2e5!important;--c-todo:#5f6b7d!important;--b-todo:#eef1f5!important;--c-pros:#2a62a0!important;--b-pros:#e6eef8!important;--c-rel:#9a5a00!important;--b-rel:#fbf1e2!important;--c-rdvc:#023667!important;--b-rdvc:#dde7f4!important;--c-rdvf:#3a72ad!important;--b-rdvf:#e2edf9!important;--c-sign:#17613e!important;--b-sign:#e4f2ea!important;--c-ref:#a3251b!important;--b-ref:#fbe9e7!important;--c-old:#7a5b10!important;--b-old:#f6f0de!important;--c-j1:#3a72ad!important;--b-j1:#e2edf9!important;--c-j2:#2a62a0!important;--b-j2:#dde7f4!important;--c-j3:#023667!important;--b-j3:#d3e0f0!important;--c-jc:#0b1b33!important;--b-jc:#d9e0ea!important;--c-fa:#0b1b33!important;--b-fa:#cdd8e6!important}
+:root[data-theme="light"]{--bg:#f3f5f8!important;--canvas:#f3f5f8!important;--canvas-2:#f3f5f8!important;--panel:#ffffff!important;--ink:#0b1b33!important;--ink-2:#33435a!important;--muted:#5f6b7d!important;--faint:#7a8597!important;--line:#e3e8ef!important;--line-2:#edf0f4!important;--hover:#f3f6f9!important;--brand:#023667!important;--brand-ink:#ffffff!important;--brand-soft:#e6eef8!important;--blue:#2a62a0!important;--blue-soft:#e6eef8!important;--navy:#0b1b33!important;--accent:#7fb2e5!important;--c-todo:#5f6b7d!important;--b-todo:#eef1f5!important;--c-pros:#2a62a0!important;--b-pros:#e6eef8!important;--c-rel:#9a5a00!important;--b-rel:#fbf1e2!important;--c-rdvc:#023667!important;--b-rdvc:#dde7f4!important;--c-rdvf:#3a72ad!important;--b-rdvf:#e2edf9!important;--c-sign:#17613e!important;--b-sign:#e4f2ea!important;--c-ref:#a3251b!important;--b-ref:#fbe9e7!important;--c-old:#7a5b10!important;--b-old:#f6f0de!important;--c-j1:#3a72ad!important;--b-j1:#e2edf9!important;--c-j2:#2a62a0!important;--b-j2:#dde7f4!important;--c-j3:#023667!important;--b-j3:#d3e0f0!important;--c-jc:#0b1b33!important;--b-jc:#d9e0ea!important;--c-fa:#0b1b33!important;--b-fa:#cdd8e6!important}
+body,:root:not([data-theme="dark"]) body{background:var(--bg)!important;font-family:var(--font)!important;color:var(--ink)}
+.app,:root:not([data-theme="dark"]) .app{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;margin:0!important;min-height:100vh;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* Barre latérale bleu nuit, collée au bord */
+.side,:root:not([data-theme="dark"]) .side{background:#0b1b33!important;border:0!important;border-radius:0!important;margin:0!important;top:0!important;height:100vh!important;padding:24px 14px 18px!important;box-shadow:none!important;color:#fff}
+.side .logo{padding:6px 10px 26px}
+.side .logo .logo-l{display:none!important}.side .logo .logo-d{display:block!important}
+.side .logo img{height:30px;filter:brightness(0) invert(1)}
+.nav{gap:4px}
+.nav button{color:#afbbcc!important;font-weight:500;border-radius:6px!important;padding:10px 14px!important;box-shadow:none!important;background:transparent!important}
+.nav button svg{color:#6f7f96!important}
+.nav button:hover{background:rgba(255,255,255,.05)!important;color:#fff!important}
+.nav button[aria-selected="true"]{background:rgba(127,178,229,.16)!important;color:#fff!important;font-weight:600}
+.nav button[aria-selected="true"] svg{color:#7fb2e5!important}
+.nav .cnt{background:rgba(127,178,229,.16)!important;color:#bcd6f2!important;border-radius:4px!important}
+.side-sec{color:#7f93b0!important;letter-spacing:.12em!important}
+.side .goal-mini,.side-foot,:root:not([data-theme="dark"]) .side .goal-mini,:root:not([data-theme="dark"]) .side-foot{background:#13284a!important;border:0!important;outline:none!important;box-shadow:none!important;color:#fff!important;border-radius:6px!important}
+.side .goal-mini *,.side-foot b,.side-foot .fn b{color:#fff!important}
+.side-foot small,.side .goal-mini span:not(:first-child){color:#afbbcc!important}
+.side .goal-mini .bar{background:#22385c!important}
+.side .goal-mini .bar i:first-child{background:#7fb2e5!important}
+.side-foot{margin:auto 0 0!important}
+.av.me{background:#7fb2e5!important;color:#0b1b33!important}
+.logout{color:#afbbcc!important}.logout:hover{color:#fff!important}
+
+/* Barre du haut et titres */
+.topbar{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1px solid transparent!important;box-shadow:none!important}
+.topbar h1,.ptitle,.hero h1,.hero h2{font-weight:700!important;letter-spacing:-.02em!important;color:var(--ink)}
+
+/* Surfaces : blanc, filet fin, angles de 6 px, aucune ombre */
+.w,.gauge,.table,.tbl,.resban,.goal-mini,.kpi,.p-card,.p-box,.rs-card,.rs-empty,.rs-prog,.rs-hero,.kc,.sheet,.asst,.oc,.cform,
+:root:not([data-theme="dark"]) .w,:root:not([data-theme="dark"]) .gauge,:root:not([data-theme="dark"]) .table,:root:not([data-theme="dark"]) .resban,:root:not([data-theme="dark"]) .goal-mini{
+  box-shadow:none!important;outline:none!important;border:1px solid var(--line)!important;border-radius:6px!important}
+.w,.gauge,.table,.tbl,.kpi,.kc,.oc,.rs-card,.p-card{background:var(--panel)}
+.w.dark,:root:not([data-theme="dark"]) .w.dark{background:#0b1b33!important;border-color:#0b1b33!important;color:#fff}
+.w.dark h2,.w.dark h3{color:#fff!important}
+.w-h h2,.w-h h3,.w h2,.w h3{font-weight:700;letter-spacing:-.01em}
+.sheet{border-radius:6px 0 0 6px!important}.sh-top{border-radius:6px 0 0 0!important}
+.thead,.tr{border-color:var(--line-2)!important}
+
+/* Rangées d'indicateurs : un seul bandeau découpé par des filets */
+.grid.k6,.grid.k5,.grid.k4{gap:1px!important;background:var(--line)!important;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.grid.k6>.kpi,.grid.k5>.kpi,.grid.k4>.kpi{border:0!important;border-radius:0!important}
+
+/* Chiffres : gras et nets */
+.big .n,.kpi .v,.kpi .v *,.goal-head .v,.cash-k .v,.ctot .v,.cash-k .v.ok,.gauge .gn{font-weight:700!important;letter-spacing:-.03em!important}
+.kpi .v,.kpi .v *,.big .n{color:var(--ink)!important}
+.goal-head .v,.cash-k .v,.ctot .v,.cash-k .v.ok,.gauge .gn,.cash-row .eur{color:var(--brand)!important}
+.cash-k>div:nth-child(2) .v{color:var(--c-rdvf)!important}
+.kpi .l{color:var(--muted);font-weight:500}
+
+/* Statuts : un point de couleur et du texte, sans pastille */
+.badge,.tag,.pill,.delta{background:transparent!important;padding:0!important;border-radius:0!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:7px;font-weight:600!important;letter-spacing:0!important}
+.badge::before,.tag::before,.pill::before,.delta::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.tag{color:var(--ink-2)}
+.tag.vf{color:#b26a00!important}
+
+/* Boutons et contrôles : angles de 6 px */
+.btn,.month,.seg,.seg button,.chip-t,.fchip,.echip,.search,input,select,textarea,.navlink,.cash-btn,.when,.cnt,.quick button{border-radius:6px!important}
+.btn{font-weight:600!important;box-shadow:none!important;filter:none!important}
+.btn:not(.ghost):not(.danger){background:#023667!important;color:#fff!important;border-color:#023667!important}
+.btn:not(.ghost):not(.danger):hover{background:#0b1b33!important}
+.btn.ghost,.month{background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.seg{border-color:var(--line)!important;box-shadow:none!important}
+.seg button[aria-pressed="true"]{background:#023667!important;color:#fff!important}
+.chip-t.on,.fchip.on{background:#023667!important;border-color:#023667!important;color:#fff!important}
+input:focus,select:focus,textarea:focus{border-color:#023667!important;box-shadow:0 0 0 3px rgba(42,98,160,.15)!important}
+.toast{background:#0b1b33!important;box-shadow:none!important;border-radius:6px!important}
+.fab{background:#023667!important;box-shadow:none!important}
+
+/* Graphiques et jauges dans la palette marine */
+.seg-i>b{background:#023667!important;border-radius:4px!important}
+.seg-i.s2>b{background:#0b1b33!important}
+.seg-i.s3>b{background:#3a72ad!important}
+.seg-i.goal>b{background:var(--brand-soft)!important;border:1px solid var(--line)!important;color:var(--brand)!important}
+.ring-p{stroke:#023667!important}
+.cb i,.cbars i{background:#b9cde3!important;border-radius:3px 3px 0 0!important}
+.cb i[style*="c-sign"]{background:#023667!important}
+.cb i.z{background:var(--line)!important;opacity:1!important}
+.fbar,.fbar i{border-radius:3px!important}
+.fbar i{background:#023667!important}
+.fs:nth-child(2) .fbar i{background:#2a62a0!important}.fs:nth-child(3) .fbar i{background:#3a72ad!important}.fs:nth-child(4) .fbar i{background:#7fb2e5!important;color:#0b1b33!important}
+.gauge .gp{background:var(--brand-soft)!important;color:var(--brand)!important;border-radius:4px!important}
+
+/* Téléphone : barre d'onglets bleu nuit */
+html body .tabbar,html body nav.tabbar{background:#0b1b33!important;border-top:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body .tabbar button{color:#afbbcc!important}
+html body .tabbar button[aria-selected="true"]{color:#fff!important}
+.tabbar button[aria-selected="true"] svg{color:#7fb2e5!important}
+
+/* Sélecteur d'étape (prospects, clients) : point de couleur, sans pastille */
+.st{background:radial-gradient(circle at 4px 50%,var(--c) 3.5px,transparent 4px)!important;color:var(--c)!important;padding:4px 6px 4px 15px!important;border-radius:4px!important}
+.st:hover{background-color:var(--hover)!important}
+.cbars .cb i,.cbars i{border-radius:3px 3px 0 0!important}
+.chip-t.ok{background:transparent!important;color:var(--c-sign)!important;border:1px solid var(--line)!important}
+.chip-t.ko{background:transparent!important;color:var(--c-ref)!important;border:1px solid var(--line)!important}
+</style>
 </head><body>
 <title>Meridia Gestion</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
 <style>
 /* Layout: outil de travail type CRM — barre latérale fixe (ordinateur) / barre d'onglets basse (téléphone), en-tête de page avec mois et action, contenu en grille de widgets plats */
 :root{

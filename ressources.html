@@ -81,6 +81,12 @@ document.addEventListener("DOMContentLoaded",boot);
 
 (function(){const u0=window.claude.use;window.claude.use=async n=>{if(n==="assets")return null;const r=await u0(n);if(n==="user"&&r)return {...r,canEdit:async()=>{if(window.WEBROLE&&window.WEBROLE.owner)return true;try{const {data}=await window.SB.rpc("is_super");return !!data}catch(e){return false}}};return r}})();
 </script>
+<style id="theme-meridia-a">
+:root{--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif!important}
+:root:not([data-theme="dark"]){--bg:#f3f5f8!important;--panel:#ffffff!important;--ink:#0b1b33!important;--muted:#5f6b7d!important;--faint:#7a8597!important;--line:#e3e8ef!important;--hover:#f3f6f9!important;--brand:#023667!important;--brand-soft:#e6eef8!important;--accent:#2a62a0!important;--accent-soft:#e6eef8!important;--ok:#17613e!important;--warn:#9a5a00!important;--bad:#a3251b!important}
+body{font-family:var(--font)!important}
+*{box-shadow:none!important}
+</style>
 </head><body>
 <style>
 #login{padding:0;display:block;place-items:normal;justify-items:normal;background:#fff;overflow:auto}#login[hidden]{display:none}
@@ -112,7 +118,7 @@ document.addEventListener("DOMContentLoaded",boot);
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: espace de formation — en-tête avec logo et onglets (Bibliothèque / Calculateur), bibliothèque en cartes groupées par catégorie, lecteur en panneau latéral */
 :root{
