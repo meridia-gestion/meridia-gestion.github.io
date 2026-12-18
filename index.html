@@ -81,6 +81,15 @@ document.addEventListener("DOMContentLoaded",boot);
 
 </script>
 <style id="theme-meridia-a">
+
+.allct{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:4px}
+.allct .act-h{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--hover);padding:8px 12px}
+.allct .act-l{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-top:1px solid var(--line-2,var(--line))}
+.allct .act-p{display:flex;flex-direction:column;gap:2px;min-width:0}
+.allct .act-p b{font-size:14px;font-weight:600;color:var(--ink)}
+.allct .act-p span{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.allct .act-u{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.allct .act-e{margin:0;padding:12px;color:var(--muted);font-size:13px}
 /* ===== Meridia — direction A « Marine » (déc. 2026)
    Barre latérale bleu nuit collée au bord, Plus Jakarta Sans, surfaces blanches à filet fin,
    angles de 6 px maximum, statuts en point de couleur, chiffres en gras. ===== */
@@ -183,6 +192,25 @@ html body .tabbar button[aria-selected="true"]{color:#fff!important}
 .cbars .cb i,.cbars i{border-radius:3px 3px 0 0!important}
 .chip-t.ok{background:transparent!important;color:var(--c-sign)!important;border:1px solid var(--line)!important}
 .chip-t.ko{background:transparent!important;color:var(--c-ref)!important;border:1px solid var(--line)!important}
+
+/* Type de client : BtoC / BtoB */
+:root{--cib-c:#0f766e;--cib-cb:#e3f3f0;--cib-b:#6d28d9;--cib-bb:#efe8fc}
+:root[data-theme="dark"]{--cib-c:#2dd4bf;--cib-cb:rgba(45,212,191,.14);--cib-b:#b79cff;--cib-bb:rgba(167,139,250,.16)}
+.cib{display:inline-flex;align-items:center;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:800;letter-spacing:.02em;vertical-align:1px;line-height:16px}
+.cib.btoc{color:var(--cib-c);background:var(--cib-cb)}
+.cib.btob{color:var(--cib-b);background:var(--cib-bb)}
+.tr.cib-btoc,.kc.cib-btoc{box-shadow:inset 3px 0 0 var(--cib-c)}
+.tr.cib-btob,.kc.cib-btob{box-shadow:inset 3px 0 0 var(--cib-b)}
+.cibsel{display:flex;gap:8px;flex-wrap:wrap}
+.cibsel label{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:600;font-size:13px}
+.cibsel input{position:absolute;opacity:0;pointer-events:none}
+.cibsel .sw{width:10px;height:10px;border-radius:50%}
+.cibsel label.c .sw{background:var(--cib-c)}
+.cibsel label.b .sw{background:var(--cib-b)}
+.cibsel label.c:has(input:checked){border-color:var(--cib-c);background:var(--cib-cb);color:var(--cib-c)}
+.cibsel label.b:has(input:checked){border-color:var(--cib-b);background:var(--cib-bb);color:var(--cib-b)}
+.cibsel label.n:has(input:checked){border-color:var(--muted);background:var(--line-2)}
+.cibsel input:focus-visible+.sw{outline:2px solid var(--muted);outline-offset:2px}
 </style>
 </head><body>
 <title>Meridia Gestion</title>
@@ -1057,6 +1085,7 @@ body.dnd .oc:not(.dragging){transition:box-shadow .12s,border-color .12s}
           </div>
           <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" type="search" placeholder="Rechercher un nom, un numéro, une note…" aria-label="Rechercher"></div>
           <select id="fListeSel" aria-label="Filtrer par liste"></select>
+          <select id="fCible" aria-label="Filtrer par type de client"><option value="">BtoC et BtoB</option><option value="btoc">BtoC seulement</option><option value="btob">BtoB seulement</option><option value="none">Type non renseigné</option></select>
           <select id="tri" aria-label="Trier">
             <option value="statut">Grouper par statut</option>
             <option value="relance">Relances d'abord</option>
@@ -1182,6 +1211,7 @@ const ym=d=>String(d||"").slice(0,7);
 const fmt=n=>{const x=Number(n)||0;return (Math.trunc(x*1000+(x>=0?1e-7:-1e-7))/1000).toLocaleString("fr-FR",{maximumFractionDigits:3})};
 const cv=c=>`--c:var(--c-${c});--b:var(--b-${c})`;
 const stv=k=>cv(S[k]?.v||"todo");
+const CIB={btoc:"BtoC",btob:"BtoB"};const cibTag=r=>CIB[r?.cible]?`<span class="cib ${r.cible}" title="${r.cible==="btob"?"Entreprise":"Particulier"}">${CIB[r.cible]}</span>`:"";const cibCls=r=>CIB[r?.cible]?" cib-"+r.cible:"";
 const jv=k=>cv((JFA.find(j=>j.k===k)||JFA[0]).v);
 const initials=n=>String(n||"?").split(/[\s/]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 const monthName=m=>{const [y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"})};
@@ -1562,9 +1592,9 @@ async function autoAslImport(){if(AUTOASL||!window.WEB||!canWrite||!db||!ASLCOK|
   const since=shiftMonth(ym(today()),-1),key=c=>c.ym+"|"+stok(c.c)+"|"+c.u,done=new Set(CFGRAW?.aslAuto||[]);
   const L=aslcList().filter(c=>c.ym>=since&&etatK(c.e)!=="r"&&!done.has(key(c)));if(!L.length)return;
   const A=P.filter(p=>p.statut==="signe").flatMap(p=>multiC(p)?p.contrats.map(c=>({c:p.nom,u:c.u,ym:unitMonth(p)})):[{c:p.nom,u:p.unites,ym:unitMonth(p)}]);
-  const miss=unmatchedOf(L,A,"",c=>c.c,c=>c.u).filter(c=>!findClient(c.c));if(!miss.length)return;
+  const miss=unmatchedOf(L,A,"",c=>c.c,c=>c.u);if(!miss.length)return;
   let o=P.reduce((x,q)=>Math.max(x,q.ordre||0),0),n=0;
-  try{const seen=new Set();for(const c of miss){const k=stok(c.c);if(seen.has(k))continue;seen.add(k);await db.collection(PROS).add({...aslToPros(c,c.ym,++o),note:"Ajouté automatiquement depuis l'ASL"});done.add(key(c));n++}
+  try{const B={};for(const c of miss){await addAslContract(c,++o,{note:"Ajouté automatiquement depuis l'ASL"},B);done.add(key(c));n++}
     await db.doc(CFGDOC).set({...(CFGRAW||{}),aslAuto:[...done].slice(-500)});if(n)toast(`${n} contrat${n>1?"s":""} de l'ASL ajouté${n>1?"s":""} à tes clients`)}catch(e){}}
 // ===== Rappel : nouveau mois, nouveau Google Sheet ASL (super admins) =====
 function gsReminder(){if(!window.WEB||!isSuper())return "";watchGS();const g=GSRC;if(!g||!g.url)return "";const cur=ym(today());
@@ -1892,8 +1922,8 @@ function renderPros(){
   $("tri").hidden=mode==="pipe";
   const lo=$("tri").querySelector('[value="liste"]');if(lo)lo.hidden=listes().length<2;
   if(!loaded){$("prosBody").innerHTML='<div class="empty">Chargement…</div>';return}
-  const q=norm($("q").value),li=sel.value,tri=$("tri").value;
-  const base=P.filter(r=>(!li||r.liste===li)&&(!q||norm([r.nom,r.tel,r.note,r.recommandation,r.liste].join(" ")).includes(q)));
+  const q=norm($("q").value),li=sel.value,tri=$("tri").value,ci=$("fCible").value;
+  const base=P.filter(r=>(!li||r.liste===li)&&(!ci||(ci==="none"?!CIB[r.cible]:r.cible===ci))&&(!q||norm([r.nom,r.tel,r.note,r.recommandation,r.liste].join(" ")).includes(q)));
   if(mode==="pipe")return renderBoard(base);
   const v=base.filter(r=>!filt||r.statut===filt);
   if(!v.length){$("prosBody").innerHTML=`<div class="table"><div class="empty"><b>${P.length?"Aucun contact ne correspond":"Aucun contact"}</b>${P.length?"Essaie un autre filtre ou une autre recherche.":"Ajoute ton premier contact."}</div></div>`;return}
@@ -1906,18 +1936,18 @@ function renderPros(){
   let left=shown,html=`<div class="table"><div class="thead"><span>Contact</span><span>Étape</span><span>Prochaine action</span><span style="text-align:right">Unités</span><span>Infos</span></div>`;
   for(const [g,rs] of groups){if(!rs.length||left<=0)continue;const part=rs.slice(0,left);left-=part.length;
     if(g&&groups.length>1)html+=`<div class="gh" style="${cv(g.v)}"><span class="d"></span>${esc(g.l)} <span style="color:var(--faint)">${rs.length}</span></div>`;
-    html+=part.map(r=>`<div class="tr" tabindex="0" data-id="${esc(r.id)}"><div class="who"><span class="av" style="${stv(r.statut)}">${esc(initials(r.nom))}</span><div class="n">${esc(r.nom)}<small>${esc(r.liste||"Sans liste")}${r.tel?" · "+esc(r.tel):""}</small></div></div><div>${stSelect(r)}</div><div class="cell hide-m">${nextAction(r)}</div><div class="cell r hide-m">${r.unites?fmt(r.unites)+(r.statut==="signe"?`<div class="m" style="font-weight:600;font-size:11px">${monthShort(unitMonth(r))}</div>`:""):'<span class="m">—</span>'}</div><div class="cell m meta-m">${[r.recommandation?`via ${esc(r.recommandation)}`:"",esc(r.note||"")].filter(Boolean).join(" · ")||(innerWidth<860?"":"—")}</div></div>`).join("")}
+    html+=part.map(r=>`<div class="tr${cibCls(r)}" tabindex="0" data-id="${esc(r.id)}"><div class="who"><span class="av" style="${stv(r.statut)}">${esc(initials(r.nom))}</span><div class="n">${esc(r.nom)}${cibTag(r)}<small>${esc(r.liste||"Sans liste")}${r.tel?" · "+esc(r.tel):""}</small></div></div><div>${stSelect(r)}</div><div class="cell hide-m">${nextAction(r)}</div><div class="cell r hide-m">${r.unites?fmt(r.unites)+(r.statut==="signe"?`<div class="m" style="font-weight:600;font-size:11px">${monthShort(unitMonth(r))}</div>`:""):'<span class="m">—</span>'}</div><div class="cell m meta-m">${[r.recommandation?`via ${esc(r.recommandation)}`:"",esc(r.note||"")].filter(Boolean).join(" · ")||(innerWidth<860?"":"—")}</div></div>`).join("")}
   if(v.length>shown)html+=`<button class="more" type="button" id="more">Afficher plus · ${v.length-shown} restants</button>`;
   $("prosBody").innerHTML=html+"</div>";
 }
 function renderBoard(base){
   const cols=STATUTS.filter(s=>s.k!=="valide"||base.some(p=>p.statut==="valide"));
   $("prosBody").innerHTML=`<div class="board">${cols.map(s=>{const rs=base.filter(p=>p.statut===s.k).sort(s.k==="relance"?relanceSort:(a,b)=>String(b.maj||"").localeCompare(String(a.maj||""))||a.ordre-b.ordre);const lim=s.k==="a_prospecter"?25:40;
-    return `<div class="col" data-col="${s.k}" style="${stv(s.k)}"><div class="col-h"><span class="d"></span>${s.l}<span class="n">${rs.length}</span></div>${rs.slice(0,lim).map(p=>`<div class="kc" draggable="${canWrite}" data-id="${esc(p.id)}" tabindex="0"><div class="t"><span>${esc(p.nom)}</span>${p.unites?`<span class="u">${fmt(p.unites)} u</span>`:""}</div><div class="m"><span>${esc(p.liste||"")}</span>${p.statut==="relance"||p.statut==="rdv_cale"||p.statut==="rdv_fait"?nextAction(p):""}${p.recommandation?`<span>via ${esc(p.recommandation)}</span>`:""}</div></div>`).join("")}${rs.length>lim?`<button class="more" type="button" data-colmore="${s.k}">+ ${rs.length-lim} autres dans la liste</button>`:""}${!rs.length?'<div class="none" style="padding:6px">Glisse un contact ici</div>':""}</div>`}).join("")}</div>`;
+    return `<div class="col" data-col="${s.k}" style="${stv(s.k)}"><div class="col-h"><span class="d"></span>${s.l}<span class="n">${rs.length}</span></div>${rs.slice(0,lim).map(p=>`<div class="kc${cibCls(p)}" draggable="${canWrite}" data-id="${esc(p.id)}" tabindex="0"><div class="t"><span>${esc(p.nom)}${cibTag(p)}</span>${p.unites?`<span class="u">${fmt(p.unites)} u</span>`:""}</div><div class="m"><span>${esc(p.liste||"")}</span>${p.statut==="relance"||p.statut==="rdv_cale"||p.statut==="rdv_fait"?nextAction(p):""}${p.recommandation?`<span>via ${esc(p.recommandation)}</span>`:""}</div></div>`).join("")}${rs.length>lim?`<button class="more" type="button" data-colmore="${s.k}">+ ${rs.length-lim} autres dans la liste</button>`:""}${!rs.length?'<div class="none" style="padding:6px">Glisse un contact ici</div>':""}</div>`}).join("")}</div>`;
 }
 $("filters").addEventListener("click",e=>{const b=e.target.closest(".fchip");if(b){filt=b.dataset.k;shown=PAGE;renderPros()}});
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;try{localStorage.setItem("mer-mode",mode)}catch(e){}renderPros()});
-["q","fListeSel","tri"].forEach(i=>$(i).addEventListener("input",()=>{shown=PAGE;renderPros()}));
+["q","fListeSel","tri","fCible"].forEach(i=>$(i).addEventListener("input",()=>{shown=PAGE;renderPros()}));
 const pb=$("prosBody");
 pb.addEventListener("click",e=>{
   if(e.target.id==="more"){shown+=PAGE;renderPros();return}
@@ -1949,11 +1979,11 @@ function renderCli(){
   const cl=P.filter(p=>p.statut==="signe").sort((a,b)=>String(unitMonth(b)).localeCompare(String(unitMonth(a)))||String(signedDate(b)).localeCompare(String(signedDate(a))));
   const all=cl.reduce((t,p)=>t+(Number(p.unites)||0),0),six=[];for(let i=5;i>=0;i--)six.push(shiftMonth(month,-i));
   const reco=cl.filter(p=>(p.recommandation||"").trim()).length;
-  const AL=aslcList(),crmK=new Set(cl.map(p=>stok(p.nom))),alBy={};AL.forEach(c=>{const k=stok(c.c);if(!alBy[k])alBy[k]=c});
+  const AL=aslcList(),MISS=aslMissing(AL),alBy={};AL.forEach(c=>{const k=stok(c.c);if(!alBy[k])alBy[k]=c});
   const alM=AL.filter(c=>c.ym===month),alU=alM.reduce((t,c)=>t+(Number(c.u)||0),0);
-  const aslSec=AL.length?`<div class="w aslc" style="margin-bottom:16px"><div class="w-h"><div><h3>Mes contrats dans l'ASL</h3><div class="sub">${AL.length} contrat${AL.length>1?"s":""} · ${esc(monthName(month))} : ${alM.length} contrat${alM.length>1?"s":""}, ${fmt(alU)} u · mis à jour avec l'ASL du cabinet</div></div>${canWrite&&AL.filter(c=>!crmK.has(stok(c.c))).length>1?`<button class="btn ghost sm" type="button" data-aslall>Tout ajouter au CRM (${AL.filter(c=>!crmK.has(stok(c.c))).length})</button>`:""}</div>
+  const aslSec=AL.length?`<div class="w aslc" style="margin-bottom:16px"><div class="w-h"><div><h3>Mes contrats dans l'ASL</h3><div class="sub">${AL.length} contrat${AL.length>1?"s":""} · ${esc(monthName(month))} : ${alM.length} contrat${alM.length>1?"s":""}, ${fmt(alU)} u · mis à jour avec l'ASL du cabinet</div></div>${canWrite&&AL.filter(c=>MISS.has(c.ym+"|"+c.i)).length>1?`<button class="btn ghost sm" type="button" data-aslall>Tout ajouter au CRM (${AL.filter(c=>MISS.has(c.ym+"|"+c.i)).length})</button>`:""}</div>
     <div class="table"><div class="thead tra"><span>Client</span><span>Produit</span><span>État</span><span>Compté en</span><span style="text-align:right">Unités</span><span></span></div>
-    ${AL.map(c=>{const inC=crmK.has(stok(c.c));return `<div class="tr tra"><div class="who"><span class="av" style="${stv("signe")}">${esc(initials(c.c))}</span><div class="n">${esc(c.c)}</div></div><div class="cell">${esc([c.p,c.s].filter(Boolean).join(" · ")||"—")}</div><div>${etatChip(c.e)}</div><div class="cell">${esc(monthShort(c.ym))}</div><div class="cell r">${fmt(c.u)}</div><div class="cell r">${inC?'<span class="okm">Dans ton CRM</span>':canWrite?`<button class="chip-t" type="button" data-asladd="${esc(c.ym)}|${c.i}">Ajouter au CRM</button>`:""}</div></div>`}).join("")}</div></div>`:"";
+    ${AL.map(c=>{const inC=!MISS.has(c.ym+"|"+c.i);return `<div class="tr tra"><div class="who"><span class="av" style="${stv("signe")}">${esc(initials(c.c))}</span><div class="n">${esc(c.c)}</div></div><div class="cell">${esc([c.p,c.s].filter(Boolean).join(" · ")||"—")}</div><div>${etatChip(c.e)}</div><div class="cell">${esc(monthShort(c.ym))}</div><div class="cell r">${fmt(c.u)}</div><div class="cell r">${inC?'<span class="okm">Dans ton CRM</span>':canWrite?`<button class="chip-t" type="button" data-asladd="${esc(c.ym)}|${c.i}">Ajouter au CRM</button>`:""}</div></div>`}).join("")}</div></div>`:"";
   $("v-cli").innerHTML=`<div class="grid k5" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px">
     <div class="w kpi"><span class="l">Contrats · ${esc(monthName(month))}</span><span class="v">${ctCount(month)}</span><span class="f">${delta(ctCount(month),ctCount(shiftMonth(month,-1)))}${spark(six.map(ctCount),"var(--c-sign)")}</span></div>
     <div class="w kpi"><span class="l">Unités du mois</span><span class="v">${fmt(crmUnits(month))}</span><span class="f">${delta(crmUnits(month),crmUnits(shiftMonth(month,-1)))}${spark(six.map(crmUnits),"var(--brand)")}</span></div>
@@ -1966,11 +1996,18 @@ function renderCli(){
 const vc=$("v-cli");
 const ctRow=(c={})=>`<div class="mct"><input class="mp" list="dlProd" placeholder="Produit (ex. MMA · Actif)" value="${esc(c.p||"")}" autocomplete="off" aria-label="Produit du contrat"><input class="mu" type="number" min="0" step="any" inputmode="decimal" placeholder="Unités" value="${c.u??""}" aria-label="Unités du contrat"><button type="button" class="ctx" data-rmct aria-label="Retirer ce contrat">×</button></div>`;
 const ctTot=()=>{const box=$("sMulti");if(!box)return;const ex=[...box.querySelectorAll(".mu")].map(i=>Number(i.value)||0),m=Number($("sUnites").value)||0,t=$("sTot");if(!box.children.length){t.hidden=true;return}t.hidden=false;t.innerHTML=`Total du client : <b>${fmt(trunc3(m+ex.reduce((a,b)=>a+b,0)))} u</b> sur ${box.children.length+1} contrats`};
-const aslToPros=(c,m,o)=>({nom:c.c,statut:"signe",liste:"ASL",tel:"",recommandation:"",note:"Ajouté depuis l'ASL",unites:Number(c.u)||0,produit:[c.p,c.s].filter(Boolean).join(" · ")||null,dateSignature:m+"-01",moisUnites:m,dateDebut:null,demarre:false,statutRem:myStatut(),annule:false,dateRdv:null,dateRelance:null,maj:today(),historique:histPush({},"signe"),ordre:o});
-vc.addEventListener("click",async e=>{const aa=e.target.closest("[data-aslall]");if(aa){aa.disabled=true;const have=new Set(P.filter(p=>p.statut==="signe").map(p=>stok(p.nom)));let o=P.reduce((x,q)=>Math.max(x,q.ordre||0),0),n=0;
-    try{for(const c of aslcList()){const k=stok(c.c);if(have.has(k))continue;have.add(k);await db.collection(PROS).add(aslToPros(c,c.ym,++o));n++}toast(`${n} client${n>1?"s":""} ajouté${n>1?"s":""} à ton CRM`)}catch(err){aa.disabled=false;showErr(msg(err))}return}
+const aslToPros=(c,m,o)=>({nom:c.c,statut:"signe",liste:"ASL",tel:"",recommandation:"",note:"Ajouté depuis l'ASL",unites:Number(c.u)||0,produit:[c.p,c.s].filter(Boolean).join(" · ")||null,dateSignature:m+"-01",moisUnites:m,dateDebut:null,demarre:false,statutRem:(c.st&&barOf(c.st)?c.st:myStatut()),annule:false,dateRdv:null,dateRelance:null,maj:today(),historique:histPush({},"signe"),ordre:o});
+// Ajoute un contrat de l'ASL au CRM : s'il existe déjà une fiche pour ce client sur le même mois, le contrat s'ajoute à cette fiche (plusieurs contrats, unités cumulées) ; sinon une nouvelle fiche est créée.
+async function addAslContract(c,o,extra,batch){const m=c.ym,k=stok(c.c)+"|"+m,np={p:[c.p,c.s].filter(Boolean).join(" · ")||null,u:Math.max(0,Number(c.u)||0)};
+  const loc=batch&&batch[k];const ex=loc?null:P.find(p=>p.statut==="signe"&&unitMonth(p)===m&&sameClient(p.nom,c.c));
+  const tgt=loc||(ex?{id:ex.id,cts:multiC(ex)?ex.contrats.map(x=>({p:x.p||null,u:Number(x.u)||0})):[{p:ex.produit||null,u:Number(ex.unites)||0}]}:null);
+  if(tgt){tgt.cts=[...tgt.cts,np];await db.doc(PROS+"/"+tgt.id).update({contrats:tgt.cts,unites:trunc3(tgt.cts.reduce((t,x)=>t+x.u,0)),maj:today()});if(batch)batch[k]=tgt;return "merge"}
+  const ref=await db.collection(PROS).add({...aslToPros(c,m,o),...(extra||{})});if(batch)batch[k]={id:ref.id,cts:[{p:np.p,u:np.u}]};return "new"}
+const aslMissing=AL=>{const A=P.filter(p=>p.statut==="signe").flatMap(p=>multiC(p)?p.contrats.map(c=>({c:p.nom,u:c.u,ym:unitMonth(p)})):[{c:p.nom,u:p.unites,ym:unitMonth(p)}]);return new Set(unmatchedOf(AL,A,"",c=>c.c,c=>c.u).map(c=>c.ym+"|"+c.i))};
+vc.addEventListener("click",async e=>{const aa=e.target.closest("[data-aslall]");if(aa){aa.disabled=true;const AL=aslcList(),MISS=aslMissing(AL),B={};let o=P.reduce((x,q)=>Math.max(x,q.ordre||0),0),n=0;
+    try{for(const c of AL){if(!MISS.has(c.ym+"|"+c.i))continue;await addAslContract(c,++o,null,B);n++}toast(`${n} contrat${n>1?"s":""} ajouté${n>1?"s":""} à ton CRM`)}catch(err){aa.disabled=false;showErr(msg(err))}return}
   const ad=e.target.closest("[data-asladd]");if(ad){const [m,i]=ad.dataset.asladd.split("|"),c=(ASLC[m]?.contrats||[])[Number(i)];if(!c)return;ad.disabled=true;
-    try{await db.collection(PROS).add(aslToPros(c,m,P.reduce((x,q)=>Math.max(x,q.ordre||0),0)+1));toast(`${c.c} ajouté à ton CRM`)}catch(err){ad.disabled=false;showErr(msg(err))}return}
+    try{const r=await addAslContract({...c,ym:m},P.reduce((x,q)=>Math.max(x,q.ordre||0),0)+1);toast(r==="merge"?`Contrat ajouté à la fiche de ${c.c}`:`${c.c} ajouté à ton CRM`)}catch(err){ad.disabled=false;showErr(msg(err))}return}
   if(e.target.closest(".st"))return;const r=e.target.closest("[data-id]");if(r)openContact(P.find(p=>p.id===r.dataset.id))});
 vc.addEventListener("change",async e=>{if(!e.target.classList.contains("st"))return;await setStatus(P.find(x=>x.id===e.target.closest("[data-id]").dataset.id),e.target.value,true)});
 
@@ -2063,6 +2100,7 @@ $("scrim").addEventListener("click",e=>{if(e.target.id==="scrim"||e.target.close
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("scrim").hidden)closeSheet()});
 const delBlock=n=>canWrite?`<div id="delZone"><button class="btn danger sm" type="button" data-del-ask>Supprimer ${esc(n)}</button></div>`:"";
 $("sheet").addEventListener("click",async e=>{
+  const oc=e.target.closest("[data-openc]");if(oc){const x=P.find(p=>p.id===oc.dataset.openc);if(x)openContact(x);return}
   if(e.target.closest("[data-del-ask]"))$("delZone").innerHTML=`<div class="ask">Supprimer définitivement ? <button class="btn danger sm" type="button" data-del-yes>Oui, supprimer</button><button class="btn ghost sm" type="button" data-del-no>Non</button></div>`;
   if(e.target.closest("[data-del-no]"))$("delZone").innerHTML=`<button class="btn danger sm" type="button" data-del-ask>Supprimer</button>`;
   if(e.target.closest("[data-del-yes]")){const c=sheetCtx;try{await db.doc(c.path).delete();closeSheet();toast(`${c.row.nom} supprimé`)}catch(err){showErr(msg(err))}}
@@ -2097,12 +2135,35 @@ function paintSteps(){const box=$("sSteps");if(!box)return;const c=sheetCtx;
   }else box.innerHTML=JFA.map(j=>`<button type="button" data-step="${j.k}" style="${jv(j.k)}" aria-pressed="${j.k===c.statut}"><span class="d"></span>${j.k}</button>`).join("");
 }
 const nameOptions=()=>[...new Set([...P.map(p=>p.nom),...T.map(t=>t.nom)])].map(n=>`<option value="${esc(n)}">`).join("");
+// Tous les contrats d'un client : ceux de sa fiche, ceux d'autres fiches au même nom, et ceux remontés dans l'ASL
+const sameClient=(a,b)=>{if(!a||!b)return false;if(stok(a)===stok(b))return true;const A=nameTok(a),B=nameTok(b);let k=0;A.forEach(x=>{if(B.has(x))k++});return k>=2&&k>=Math.min(A.size,B.size)};
+function allContractsHtml(r){
+  if(!r)return "";
+  const own=multiC(r)?r.contrats.map(c=>({p:c.p,u:c.u})):((r.produit||Number(r.unites)>0)?[{p:r.produit,u:r.unites}]:[]);
+  const others=P.filter(p=>p.id!==r.id&&p.statut==="signe"&&sameClient(p.nom,r.nom));
+  const asl=(typeof aslcList==="function"?aslcList():[]).filter(c=>sameClient(c.c,r.nom));
+  if(r.statut!=="signe"&&!others.length&&!asl.length)return "";
+  const when=p=>esc(monthShort(unitMonth(p))+" "+String(unitMonth(p)).slice(0,4));
+  const line=(prod,meta,right,extra="")=>`<div class="act-l"${extra}><div class="act-p"><b>${esc(prod||"Contrat")}</b><span>${meta}</span></div><div class="act-u">${right}</div></div>`;
+  let rows=own.map(c=>line(c.p,`Cette fiche · compté en ${when(r)}`,`${fmt(Number(c.u)||0)} u`)).join("");
+  rows+=others.flatMap(o=>(multiC(o)?o.contrats:[{p:o.produit,u:o.unites}]).map(c=>line(c.p,`Autre fiche · compté en ${when(o)} · <button class="link" type="button" data-openc="${esc(o.id)}">ouvrir</button>`,`${fmt(Number(c.u)||0)} u`))).join("");
+  const aslRows=asl.map(c=>line([c.p,c.s].filter(Boolean).join(" · "),`ASL du cabinet · ${esc(monthShort(c.ym)+" "+String(c.ym).slice(0,4))} ${etatChip(c.e)}`,`${fmt(Number(c.u)||0)} u`)).join("");
+  const nCrm=own.length+others.reduce((t,o)=>t+(multiC(o)?o.contrats.length:1),0);
+  const totCrm=own.reduce((t,c)=>t+(Number(c.u)||0),0)+others.reduce((t,o)=>t+(Number(o.unites)||0),0);
+  return `<div class="sec-t">Tous ses contrats</div><div class="allct">
+    ${nCrm?`<div class="act-h">Dans ton CRM · ${nCrm} contrat${nCrm>1?"s":""} · ${fmt(trunc3(totCrm))} u</div>${rows}`:""}
+    ${asl.length?`<div class="act-h">Dans l'ASL du cabinet · ${asl.length} contrat${asl.length>1?"s":""}</div>${aslRows}`:(r.statut==="signe"&&Object.keys(ASLC||{}).length?`<div class="act-h">Dans l'ASL du cabinet · aucun contrat trouvé à ce nom</div>`:"")}
+    ${!nCrm&&!asl.length?`<p class="act-e">Aucun contrat enregistré pour l'instant.</p>`:""}
+  </div>`;
+}
 function openContact(r,defStatut,hint,pre){
   const hist=(Array.isArray(r?.historique)?r.historique:[]).slice().reverse();
   const refCount=r?P.filter(p=>norm(p.recommandation)&&norm(p.recommandation)===norm(r.nom)).length:0;
   openSheet(r?r.nom:"Nouveau contact",`
   ${hint?`<div class="note warn">${esc(hint)}</div>`:""}
   <div class="field"><label for="sNom">Nom</label><input id="sNom" required value="${esc(r?.nom)}" placeholder="Prénom Nom" autocomplete="off"></div>
+  <div class="field"><span class="lab">Type de client</span><div class="cibsel" role="radiogroup" aria-label="Type de client"><label class="c"><input type="radio" name="sCible" value="btoc" ${r?.cible==="btoc"?"checked":""}><span class="sw"></span>BtoC · Particulier</label><label class="b"><input type="radio" name="sCible" value="btob" ${r?.cible==="btob"?"checked":""}><span class="sw"></span>BtoB · Entreprise</label><label class="n"><input type="radio" name="sCible" value="" ${CIB[r?.cible]?"":"checked"}><span class="sw"></span>Aucun</label></div></div>
+  ${allContractsHtml(r)}
   <div class="field"><span class="lab">Étape</span><div class="steps" id="sSteps" role="group" aria-label="Étape"></div></div>
   <div class="note" id="sNext" hidden></div>
   <div id="sSign" hidden style="display:flex;flex-direction:column;gap:12px"><div class="two"><div class="field"><div class="lab-row"><label for="sUnites">Unités</label><button class="link" type="button" data-calc aria-expanded="false">Calculer</button></div><input id="sUnites" type="number" min="0" step="any" inputmode="decimal" value="${multiC(r)?(r.contrats[0].u??""):(r?.unites??"")}" placeholder="0"></div><div class="field"><label for="sDateSig">Signé le</label><input id="sDateSig" type="date" value="${esc(r?.dateSignature||"")}"></div></div><div id="sCalc" class="ccompact" hidden></div><div class="field"><label for="sProd">Produit</label><input id="sProd" list="dlProd" value="${esc(multiC(r)?(r.contrats[0].p||""):(r?.produit||""))}" placeholder="ex. SEP · REP" autocomplete="off"><datalist id="dlProd">${CALC.map(x=>`<option value="${esc(prodLabel(x))}">`).join("")}</datalist></div>
@@ -2188,7 +2249,7 @@ $("sheet").addEventListener("submit",async e=>{e.preventDefault();if(!db||!canWr
       if(c.statut==="signe"&&u===""){showErr("Indique les unités du contrat signé.");$("sUnites").focus();return}
       const ext=[...$("sheet").querySelectorAll("#sMulti .mct")].map(x=>({p:x.querySelector(".mp").value.trim()||null,u:x.querySelector(".mu").value.trim()})).filter(x=>x.u!=="").map(x=>({p:x.p,u:Math.max(0,r1(x.u))}));
       const cts=ext.length&&u!==""?[{p:$("sProd").value.trim()||null,u:Math.max(0,r1(u))},...ext]:null;
-      const d={nom,statut:c.statut,liste:$("sListe").value.trim(),tel:$("sTel").value.trim(),recommandation:$("sReco").value.trim(),note:$("sNote").value.trim(),
+      const d={nom,statut:c.statut,cible:$("sheet").querySelector('[name="sCible"]:checked')?.value||null,liste:$("sListe").value.trim(),tel:$("sTel").value.trim(),recommandation:$("sReco").value.trim(),note:$("sNote").value.trim(),
         unites:u===""?null:(cts?trunc3(cts.reduce((a,x)=>a+x.u,0)):Math.max(0,r1(u))),produit:$("sProd").value.trim()||null,contrats:cts,
         dateSignature:c.statut==="signe"?($("sDateSig").value||today()):(c.row?.dateSignature||null),
         moisUnites:c.statut==="signe"?($("sMoisU").value||ym($("sDateSig").value||today())):(c.row?.moisUnites||null),
