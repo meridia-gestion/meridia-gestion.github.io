@@ -1295,6 +1295,8 @@ const aslMonths=()=>Object.keys(ASLM).sort();
 const aslOn=m=>!!(ASLM[m]&&MYKEY&&SP(MYKEY));
 const aslTeam=m=>aslBranch(MYKEY,m)-aslU(MYKEY,m);
 const hasDown=()=>!!(MYKEY&&sdown(MYKEY).length);
+// Le manager (la personne connectée) figure aussi dans le classement de son équipe
+const meLB=(LBS,m=month)=>{const sp=MYKEY&&SP(MYKEY);return{id:sp?MYKEY:"__me",nom:sp?.nom||ME?.nom||"Moi",statut:sp?.statut||myStatut(),_sp:sp?1:0,_me:1,u:LBS&&sp?persU(MYKEY,m):myUnits(m)}};
 // --- vue Structure ---
 function spCard(p,cls=""){const dn=sdown(p.id),u=persU(p.id),st=p.statut||"JFA1",mg=canManage(p.id);
   return `<div class="oc ${cls}${p.binome?" bin":""}${p.bloque?" off":""}" data-s="${esc(SST.indexOf(st)>4?"FA":st)}" style="${jv(st)}" tabindex="0" data-sp="${esc(p.id)}"${dragOk(p.id)?' draggable="true"':""}>${p.supprime?'<span class="tag gone">PARTI</span>':p.verif&&mg?'<span class="tag vf">À VÉRIFIER</span>':p.binome?'<span class="tag">BINÔME</span>':""}<div class="oh"><span class="av" style="${jv(st)}">${esc(initials(p.nom))}</span><div style="min-width:0"><div class="on">${esc(p.nom)}</div><span class="os">${esc(st)}${p.uid?' · <i class="lk" title="Compte relié">●</i>':""}</span></div></div><div class="ou"><span>Unités ${esc(monthShort(month))}</span><b>${fmt(u)}</b></div>${dn.length?`<div class="ou" style="margin-top:2px"><span>Avec son équipe</span><b>${fmt(aslBranch(p.id))}</b></div>`:""}</div>`}
@@ -1781,11 +1783,11 @@ function cashWidget(){const st=myStatut(),pend=pendingStart(),now=month;
 $("sheet").addEventListener("click",e=>{const r=e.target.closest(".cash-row[data-open]");if(r){e.preventDefault();openContact(P.find(p=>p.id===r.dataset.open))}});
 $("v-dash").addEventListener("keydown",e=>{const b=e.target.closest(".cb[data-cashm]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openCash("m",b.dataset.cashm)}});
 // Classement complet : podium des 3 premiers puis la liste
-function openLB(){const LBS=aslOn(month)&&hasDown();const L=(LBS?sdown(MYKEY).map(p=>({id:p.id,nom:p.nom,statut:p.statut,_sp:1,u:persU(p.id),m:SP(p.manager)?.nom||""})):T.map(t=>({...t,u:Number(t.unites?.[month])||0,m:""}))).sort((a,b)=>b.u-a.u||String(a.nom).localeCompare(String(b.nom),"fr"));
+function openLB(){const LBS=aslOn(month)&&hasDown();const L0=(LBS?sdown(MYKEY).map(p=>({id:p.id,nom:p.nom,statut:p.statut,_sp:1,u:persU(p.id),m:SP(p.manager)?.nom||""})):T.map(t=>({...t,u:Number(t.unites?.[month])||0,m:""})));const L=(L0.length?[{...meLB(LBS),m:""},...L0]:L0).sort((a,b)=>b.u-a.u||String(a.nom).localeCompare(String(b.nom),"fr"));
   const on=L.filter(x=>x.u>0),off=L.filter(x=>!(x.u>0)),top=on.slice(0,3),rest=on.slice(3),tot=on.reduce((t,x)=>t+x.u,0);
-  const at=x=>`${x._sp?"data-lbsp":"data-lbteam"}="${esc(x.id)}"`;
-  const pc=(x,k)=>x?`<button type="button" class="pod-c p${k}" ${at(x)}>${avatar(x,"av")}<span class="nm">${esc(x.nom)}</span><span class="uu"><b>${fmt(x.u)}</b> u</span><span class="step">${k}</span></button>`:`<div></div>`;
-  const row=(x,i)=>`<button type="button" class="rk-row" ${at(x)}><span class="rk">${i}</span>${avatar(x,"av xs")}<span class="nm"><b>${esc(x.nom)}</b><small>${esc(x.statut||"JFA1")}${x.m?" · équipe "+esc(x.m):""}</small></span><span class="u">${fmt(x.u)} u</span></button>`;
+  const at=x=>x._me&&!x._sp?"":`${x._sp?"data-lbsp":"data-lbteam"}="${esc(x.id)}"`;
+  const pc=(x,k)=>x?`<button type="button" class="pod-c p${k}" ${at(x)}>${avatar(x,"av")}<span class="nm">${esc(x.nom)}${x._me?" <small>(manager)</small>":""}</span><span class="uu"><b>${fmt(x.u)}</b> u</span><span class="step">${k}</span></button>`:`<div></div>`;
+  const row=(x,i)=>`<button type="button" class="rk-row" ${at(x)}><span class="rk">${i}</span>${avatar(x,"av xs")}<span class="nm"><b>${esc(x.nom)}</b><small>${esc(x.statut||"JFA1")}${x._me?" · manager":x.m?" · équipe "+esc(x.m):""}</small></span><span class="u">${fmt(x.u)} u</span></button>`;
   openSheet(`Classement · ${monthName(month)}`,`<p class="sub" style="margin:0;color:var(--muted)">${on.length} conseiller${on.length>1?"s":""} avec des unités · ${fmt(trunc3(tot))} u au total${LBS?" · source ASL":""}</p>
     ${top.length?`<div class="pod">${pc(top[1],2)}${pc(top[0],1)}${pc(top[2],3)}</div>`:`<p class="simn">Personne n'a encore d'unités ce mois-ci.</p>`}
     ${rest.length?`<div class="ctl" style="gap:2px">${rest.map((x,i)=>row(x,i+4)).join("")}</div>`:""}
@@ -1847,7 +1849,8 @@ function renderDash(){
   const later=[...P.filter(p=>p.statut==="rdv_cale"&&p.dateRdv>wk).map(p=>({p,d:p.dateRdv,k:"rdv"})),...P.filter(p=>p.statut==="relance"&&p.dateRelance>wk).map(p=>({p,d:p.dateRelance,k:"rel"}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,4);
   // équipe
   const LBS=aslOn(month)&&hasDown();
-  const LBT=LBS?sdown(MYKEY).map(p=>({id:p.id,nom:p.nom,statut:p.statut,_sp:1,unites:{[month]:persU(p.id)}})):T;
+  const LBT0=LBS?sdown(MYKEY).map(p=>({id:p.id,nom:p.nom,statut:p.statut,_sp:1,unites:{[month]:persU(p.id)}})):T;
+  const LBT=LBT0.length?[(x=>({...x,unites:{[month]:x.u}}))(meLB(LBS)),...LBT0]:LBT0;
   const topTeam=[...LBT].sort((a,b)=>(Number(b.unites?.[month])||0)-(Number(a.unites?.[month])||0)).slice(0,5);
   const maxT=Math.max(1,...topTeam.map(x=>Number(x.unites?.[month])||0));
   // recos
@@ -1883,7 +1886,7 @@ function renderDash(){
     <div class="w s6"><div class="w-h"><div><h3>6 derniers mois</h3><div class="sub">Unités moi + équipe face à l'objectif</div></div><button class="link" type="button" data-go="obj">Détail</button></div>
       <div class="w-b">${monthsChart(6,200)}<div class="legend"><span><i class="sw" style="background:var(--brand)"></i>Moi</span><span><i class="sw" style="background:var(--accent)"></i>Équipe</span><span><i class="sw line" style="background:var(--c-ref)"></i>Objectif</span></div></div></div>
     <div class="w s6"><div class="w-h"><div><h3>${LBT.length?"Classement équipe":"Meilleurs recommandeurs"}</h3><div class="sub">${LBT.length?esc(monthName(month))+(LBS?" · ASL":""):"Contacts apportés par recommandation"}</div></div>${LBT.length?`<button class="link" type="button" data-lb>Voir le classement</button>`:`<button class="link" type="button" data-go="pros">Voir</button>`}</div>
-      <div class="w-b">${LBT.length?topTeam.map((x,i)=>{const u=Number(x.unites?.[month])||0;return `<div class="lb" tabindex="0" ${x._sp?"data-sp":"data-team"}="${esc(x.id)}"><span class="rk">${i+1}</span><div class="nm"><div>${avatar(x,"av xs")}${esc(x.nom)} <span class="badge" style="${jv(x.statut)}">${esc(x.statut||"JFA1")}</span></div><div class="bar"><i style="width:${u/maxT*100}%;background:var(--blue)"></i></div></div><span class="u">${fmt(u)} u</span></div>`}).join(""):
+      <div class="w-b">${LBT.length?topTeam.map((x,i)=>{const u=Number(x.unites?.[month])||0;return `<div class="lb" tabindex="0" ${x._me&&!x._sp?"":`${x._sp?"data-sp":"data-team"}="${esc(x.id)}"`}><span class="rk">${i+1}</span><div class="nm"><div>${avatar(x,"av xs")}${esc(x.nom)}${x._me?' <small style="color:var(--muted)">(manager)</small>':""} <span class="badge" style="${jv(x.statut)}">${esc(x.statut||"JFA1")}</span></div><div class="bar"><i style="width:${u/maxT*100}%;background:var(--blue)"></i></div></div><span class="u">${fmt(u)} u</span></div>`}).join(""):
         recs.length?recs.map((x,i)=>`<div class="lb"><span class="rk">${i+1}</span><div class="nm"><div>${esc(x.n)}</div><div class="bar"><i style="width:${x.c/recs[0].c*100}%;background:var(--blue)"></i></div></div><span class="u">${x.c} reco${x.c>1?"s":""}</span></div>`).join(""):'<div class="none">Ajoute tes recrues dans Équipe, ou note qui t\'a recommandé chaque contact.</div>'}</div></div>
     <div class="w s12" style="grid-column:span 12"><div class="w-h"><div><h3>Activité récente</h3><div class="sub">Derniers changements d'étape</div></div></div>
       <div class="w-b feed"><div class="items">${feed.length?feed.slice(0,6).map(f=>`<div class="it" tabindex="0" data-open="${esc(f.p.id)}"><span class="ico" style="${stv(f.h.s)}">${svgI("check")}</span><span class="t">${esc(f.p.nom)}<small>passé en ${esc(S[f.h.s]?.l||f.h.s)}</small></span><span class="when">${rel(f.h.d)}</span></div>`).join(""):'<div class="none">Tes changements d\'étape apparaîtront ici.</div>'}</div></div></div>
